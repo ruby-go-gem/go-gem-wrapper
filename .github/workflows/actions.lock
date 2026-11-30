@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/build.yml':
         - 'act10ns/slack@v2.2.0'
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-go@v7.0.0'
+        - 'actions/setup-go@v7.1.0'
         - 'coverallsapp/github-action@v2.3.8'
         - 'golangci/golangci-lint-action@v9.3.0'
         - 're-actors/alls-green@v1.3.0'
@@ -26,7 +26,7 @@ workflows:
     '.github/workflows/ruby_h_to_go.yml':
         - 'act10ns/slack@v2.2.0'
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-go@v7.0.0'
+        - 'actions/setup-go@v7.1.0'
         - 're-actors/alls-green@v1.3.0'
         - 'ruby/setup-ruby@v1.346.0'
     '.github/workflows/verify-actions-lockfile.yml': []
@@ -46,9 +46,9 @@ dependencies:
         commit: 'sha1-bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
         owner_id: 44036562
         repo_id: 177139928
-    'actions/setup-go@v7.0.0':
-        ref: 'v7.0.0'
-        commit: 'sha1-b7ad1dad31e06c5925ef5d2fc7ad053ef454303e'
+    'actions/setup-go@v7.1.0':
+        ref: 'v7.1.0'
+        commit: 'sha1-d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
         owner_id: 44036562
         repo_id: 192624594
     'coverallsapp/github-action@v2.3.8':
