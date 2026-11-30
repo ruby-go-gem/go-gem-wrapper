@@ -37,7 +37,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v7.0.1
 
-      - uses: ruby/setup-ruby@v1.336.0
+      - uses: ruby/setup-ruby@v1.346.0
         with:
           ruby-version: .tool-versions
           bundler-cache: true
@@ -64,7 +64,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v7.0.1
 
-      - uses: ruby/setup-ruby@v1.336.0
+      - uses: ruby/setup-ruby@v1.346.0
         with:
           ruby-version: .tool-versions
           bundler-cache: true
