@@ -6,7 +6,7 @@ gems:
   source:
     type: git
     name: ruby/gem_rbs_collection
-    revision: 904dc25dace6f10aac76ca29dd0ee6ed299a7282
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: base64
@@ -18,7 +18,7 @@ gems:
   source:
     type: git
     name: ruby/gem_rbs_collection
-    revision: 904dc25dace6f10aac76ca29dd0ee6ed299a7282
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: diff-lcs
@@ -26,7 +26,7 @@ gems:
   source:
     type: git
     name: ruby/gem_rbs_collection
-    revision: 904dc25dace6f10aac76ca29dd0ee6ed299a7282
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: fileutils
@@ -37,18 +37,38 @@ gems:
   version: '0'
   source:
     type: stdlib
+- name: json
+  version: '0'
+  source:
+    type: stdlib
 - name: logger
   version: '1.7'
   source:
     type: git
     name: ruby/gem_rbs_collection
-    revision: 904dc25dace6f10aac76ca29dd0ee6ed299a7282
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: monitor
   version: '0'
   source:
     type: stdlib
+- name: multi_json
+  version: '1.21'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
+- name: net-ssh
+  version: '8.2'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
 - name: optparse
   version: '0'
   source:
@@ -58,7 +78,7 @@ gems:
   source:
     type: git
     name: ruby/gem_rbs_collection
-    revision: 904dc25dace6f10aac76ca29dd0ee6ed299a7282
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: pp
@@ -70,7 +90,7 @@ gems:
   source:
     type: stdlib
 - name: prism
-  version: 1.9.0
+  version: 2.1.0
   source:
     type: rubygems
 - name: racc
@@ -78,15 +98,15 @@ gems:
   source:
     type: git
     name: ruby/gem_rbs_collection
-    revision: 904dc25dace6f10aac76ca29dd0ee6ed299a7282
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: rake
-  version: '13.0'
+  version: '13.4'
   source:
     type: git
     name: ruby/gem_rbs_collection
-    revision: 904dc25dace6f10aac76ca29dd0ee6ed299a7282
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 - name: rdoc
@@ -97,6 +117,14 @@ gems:
   version: '0'
   source:
     type: stdlib
+- name: rouge
+  version: '5.1'
+  source:
+    type: git
+    name: ruby/gem_rbs_collection
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
+    remote: https://github.com/ruby/gem_rbs_collection.git
+    repo_dir: gems
 - name: rspec-parameterized-core
   version: 2.0.1
   source:
@@ -109,6 +137,14 @@ gems:
   version: 0.5.1
   source:
     type: rubygems
+- name: singleton
+  version: '0'
+  source:
+    type: stdlib
+- name: socket
+  version: '0'
+  source:
+    type: stdlib
 - name: uri
   version: '0'
   source:
@@ -118,7 +154,7 @@ gems:
   source:
     type: git
     name: ruby/gem_rbs_collection
-    revision: 904dc25dace6f10aac76ca29dd0ee6ed299a7282
+    revision: 4f0b7f0eeb14f833cad145d8b22444ec5cb7be4d
     remote: https://github.com/ruby/gem_rbs_collection.git
     repo_dir: gems
 gemfile_lock_path: Gemfile.lock
