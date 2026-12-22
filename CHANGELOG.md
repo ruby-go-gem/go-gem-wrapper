@@ -1,5 +1,39 @@
 # [Unreleased]
-**Full Changelog**: https://github.com/ruby-go-gem/go-gem-wrapper/compare/v0.11.1...main
+**Full Changelog**: https://github.com/ruby-go-gem/go-gem-wrapper/compare/v0.12.0...main
+
+# [v0.12.0](https://github.com/ruby-go-gem/go-gem-wrapper/releases/tag/v0.12.0) - 2026-12-22
+## Go
+### :bomb: Breaking changes
+* Bump golang.org/x/tools from 0.42.0 to 0.54.0 (Requires Go 1.26+) by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/516
+
+## Ruby
+### Other changes
+* Bump rubocop from 1.92.1 to 1.92.2 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/501
+* Bump rake-compiler from 1.3.2 to 1.3.3 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/502
+* Bump irb from 1.18.0 to 1.19.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/503
+* Bump rubocop from 1.92.2 to 1.92.3 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/506
+* Bump test-unit from 3.7.8 to 3.7.9 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/513
+* Bump yard from 0.9.45 to 0.9.46 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/514
+* Bump test-unit from 3.7.9 to 3.8.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/515
+* Bump rubocop from 1.92.3 to 1.93.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/512
+* Bump yard from 0.9.46 to 0.9.47 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/518
+* Bump steep from 2.1.0 to 2.2.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/520
+* Bump uri from 1.1.2 to 1.1.3 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/517
+* Bump rake-compiler from 1.3.3 to 1.3.4 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/519
+
+## ruby_h_to_go
+* No changes
+
+## Other
+### Other changes
+* Bump ruby/setup-ruby from 1.336.0 to 1.346.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/509
+* Bump actions/setup-go from 7.0.0 to 7.1.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/510
+* Bump step-security/harden-runner from 2.22.2 to 2.23.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/505
+* Bump rubygems/release-gem from 1.4.1 to 1.4.2 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/508
+* Bump softprops/action-gh-release from 3.0.3 to 3.0.4 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/507
+* Update rbs_collection.lock.yaml by @ruby-go-gem-bot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/511
+
+**Full Changelog**: https://github.com/ruby-go-gem/go-gem-wrapper/compare/v0.11.1...v0.12.0
 
 # [v0.11.1](https://github.com/ruby-go-gem/go-gem-wrapper/releases/tag/v0.11.1) - 2026-11-07
 ## Go
