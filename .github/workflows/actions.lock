@@ -22,7 +22,7 @@ workflows:
         - 'ruby/setup-ruby@v1.346.0'
         - 'rubygems/release-gem@v1.4.2'
         - 'softprops/action-gh-release@v3.0.4'
-        - 'step-security/harden-runner@v2.23.0'
+        - 'step-security/harden-runner@v2.24.0'
     '.github/workflows/ruby_h_to_go.yml':
         - 'act10ns/slack@v2.2.0'
         - 'actions/checkout@v7.0.1'
@@ -88,8 +88,8 @@ dependencies:
         commit: 'sha1-8a0cd651e5b2365bd640854a3fa5dfc70e4875f3'
         owner_id: 2242
         repo_id: 204253808
-    'step-security/harden-runner@v2.23.0':
-        ref: 'v2.23.0'
-        commit: 'sha1-aebdcf6156ab6691adf63218240e476564a1ed4c'
+    'step-security/harden-runner@v2.24.0':
+        ref: 'v2.24.0'
+        commit: 'sha1-a0aec960f8e7f7f2a0335a089fb53d28a4bedeab'
         owner_id: 88700172
         repo_id: 422287306
