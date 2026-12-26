@@ -125,7 +125,7 @@ GEM
     rubocop_auto_corrector (1.0.0)
       rubocop (>= 1.51.0)
     ruby-progressbar (1.13.0)
-    ruby_header_parser (0.5.1)
+    ruby_header_parser (0.6.0)
     securerandom (0.4.1)
     serverspec (2.43.0)
       multi_json
@@ -188,7 +188,7 @@ DEPENDENCIES
   rubocop
   rubocop-on-rbs
   rubocop_auto_corrector
-  ruby_header_parser (>= 0.4.2)
+  ruby_header_parser (>= 0.6.0)
   serverspec
   steep
   test-unit
@@ -199,6 +199,7 @@ CHECKSUMS
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
   binding_of_caller (1.0.1) sha256=2b2902abff4246ddcfbc4da9b69bc4a019e22aeb300c2ff6289a173d4b90b29a
+  bundler (4.1.4) sha256=06422046a19bb67b046795d744a662f01d03a7c5e8ef44afbc3431f31c8dee2f
   concurrent-ruby (1.3.8) sha256=b2f1be836e968ccc78ccfce277ea79c72a88633f22306782c16ff23fb415d1e1
   csv (3.3.8) sha256=1cac2923c8aace44c53f43953ab4ba38f347f4edccccec31c1e6036c09bf8a07
   debug_inspector (1.2.0) sha256=9bdfa02eebc3da163833e6a89b154084232f5766087e59573b70521c77ea68a2
@@ -253,7 +254,7 @@ CHECKSUMS
   rubocop-on-rbs (2.2.0) sha256=a78c1fa10fd9d78e26a9de67e9428a1ef6b5dc3b61e3db69e201222ccd588cf5
   rubocop_auto_corrector (1.0.0) sha256=f2effc78ace9ec12d40564aff982c4b960a988c1d82ace4245c604975e555b57
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
-  ruby_header_parser (0.5.1) sha256=4db36bfcad5d60a62540b68bddde9ce1fd7163e361d7047c3c5db22783aecd7d
+  ruby_header_parser (0.6.0) sha256=4efd0c016f840ae7251da3a9df84e4f19aa65e331bda695c683444f318840df6
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   serverspec (2.43.0) sha256=0207ed5f4066a63767ea7332211e6aaf793c047bb33ad1f7946aa5983d4b8e77
   sfl (2.3) sha256=99739e51c33062e3964e1802a700ee9cd8d0f9c389b2a07f8a5fdf84e186a4e2
@@ -270,4 +271,4 @@ CHECKSUMS
   yard (0.9.47) sha256=5da92c42b3846ba34185dc70c78d3be5396d2d62f59521b59674e65a1c33af1f
 
 BUNDLED WITH
-  4.0.3
+  4.1.4
