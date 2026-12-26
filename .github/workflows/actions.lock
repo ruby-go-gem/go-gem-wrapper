@@ -10,7 +10,7 @@ workflows:
         - 'coverallsapp/github-action@v2.3.8'
         - 'golangci/golangci-lint-action@v9.3.0'
         - 're-actors/alls-green@v1.3.0'
-        - 'ruby/setup-ruby@v1.349.0'
+        - 'ruby/setup-ruby@v1.351.0'
     '.github/workflows/dependabot-manager.yml': []
     '.github/workflows/labeler.yml':
         - 'actions/labeler@v7.0.0'
@@ -19,7 +19,7 @@ workflows:
     '.github/workflows/release_manual.yml':
         - 'act10ns/slack@v2.2.0'
         - 'actions/checkout@v7.0.1'
-        - 'ruby/setup-ruby@v1.349.0'
+        - 'ruby/setup-ruby@v1.351.0'
         - 'rubygems/release-gem@v1.5.0'
         - 'softprops/action-gh-release@v3.0.6'
         - 'step-security/harden-runner@v2.24.1'
@@ -28,7 +28,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
         - 're-actors/alls-green@v1.3.0'
-        - 'ruby/setup-ruby@v1.349.0'
+        - 'ruby/setup-ruby@v1.351.0'
     '.github/workflows/verify-actions-lockfile.yml': []
 dependencies:
     'act10ns/slack@v2.2.0':
@@ -66,9 +66,9 @@ dependencies:
         commit: 'sha1-b5b5b37504aa4183270bd3d855c52a67f212be35'
         owner_id: 46427759
         repo_id: 434447646
-    'ruby/setup-ruby@v1.349.0':
-        ref: 'v1.349.0'
-        commit: 'sha1-d04e0ade5751d863a3a446549819cebffb0a6973'
+    'ruby/setup-ruby@v1.351.0':
+        ref: 'v1.351.0'
+        commit: 'sha1-c04864c8440636611d91260c6d4f607989d5d39e'
         owner_id: 210414
         repo_id: 231208785
     'rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f':
