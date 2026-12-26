@@ -10,21 +10,21 @@ jobs:
   dependabot-auto-merge:
     uses: sue445/workflows/.github/workflows/dependabot-auto-merge.yml@main
     with:
+      client-id: ${{ vars.RUBY_GO_GEM_BOT_APP_CLIENT_ID }}
       repo-name: ruby-go-gem/go-gem-wrapper
 
     secrets:
       # TODO: Set secrets to Dependabot secrets
-      app-id: ${{ secrets.RUBY_GO_GEM_BOT_APP_ID }}
       private-key: ${{ secrets.RUBY_GO_GEM_BOT_PRIVATE_KEY }}
       slack-webhook: ${{ secrets.SLACK_WEBHOOK }}
 
   dependabot-security-alert:
     uses: sue445/workflows/.github/workflows/dependabot-security-alert.yml@main
     with:
+      client-id: ${{ vars.RUBY_GO_GEM_BOT_APP_CLIENT_ID }}
       repo-name: ruby-go-gem/go-gem-wrapper
 
     secrets:
       # TODO: Set secrets to Dependabot secrets
-      app-id: ${{ secrets.RUBY_GO_GEM_BOT_APP_ID }}
       private-key: ${{ secrets.RUBY_GO_GEM_BOT_PRIVATE_KEY }}
       slack-webhook: ${{ secrets.SLACK_WEBHOOK }}
