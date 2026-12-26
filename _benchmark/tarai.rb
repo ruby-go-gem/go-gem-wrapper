@@ -34,11 +34,12 @@ Benchmark.ips do |x|
   # Ruby: sequential version
   x.report("Ruby: sequential"){ MAX_BENCH_COUNT.times{ tarai(14, 7, 0) } }
 
+  ractor_result = Ractor.method_defined?(:value) ? :value : :take
   # Ruby: parallel version (with Ractor)
   x.report("Ruby: Ractor"){
     MAX_BENCH_COUNT.times.map do
       Ractor.new { tarai(14, 7, 0) }
-    end.each(&:take)
+    end.each(&ractor_result)
   }
 
   # Ruby: parallel version (with Fiber)
