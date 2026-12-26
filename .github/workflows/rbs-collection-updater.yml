@@ -9,10 +9,10 @@ jobs:
   build:
     uses: sue445/workflows/.github/workflows/rbs-collection-updater.yml@main
     with:
+      client-id: ${{ vars.RUBY_GO_GEM_BOT_APP_CLIENT_ID }}
       assignees: sue445
       auto-merge: true
       ruby-version: .tool-versions
     secrets:
-      app-id: ${{ secrets.RUBY_GO_GEM_BOT_APP_ID }}
       private-key: ${{ secrets.RUBY_GO_GEM_BOT_PRIVATE_KEY }}
       slack-webhook: ${{ secrets.SLACK_WEBHOOK }}
