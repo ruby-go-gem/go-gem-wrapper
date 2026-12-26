@@ -637,8 +637,8 @@ func RbArrayConstPtr(a VALUE) *VALUE {
 // Original definition is following
 //
 //	rb_array_len(VALUE a)
-func RbArrayLen(a VALUE) RbLenT {
-	return RbLenT(C.rb_array_len(C.VALUE(a)))
+func RbArrayLen(a VALUE) Long {
+	return Long(C.rb_array_len(C.VALUE(a)))
 }
 
 // RbAryAref calls `rb_ary_aref` in C
@@ -814,8 +814,8 @@ func RbAryNew() VALUE {
 // Original definition is following
 //
 //	VALUE rb_ary_new_capa(rb_len_t capa)
-func RbAryNewCapa(capa RbLenT) VALUE {
-	return VALUE(C.rb_ary_new_capa(C.rb_len_t(capa)))
+func RbAryNewCapa(capa Long) VALUE {
+	return VALUE(C.rb_ary_new_capa(C.long(capa)))
 }
 
 // RbAryNewFromValues calls `rb_ary_new_from_values` in C
@@ -4516,15 +4516,12 @@ func RbInt2NumInline(v int) VALUE {
 // Original definition is following
 //
 //	VALUE rb_int_parse_cstr(const char *str, ssize_t len, char **endp, size_t *ndigits, int base, int flags)
-func RbIntParseCstr(str string, len SsizeT, endp string, ndigits *SizeT, base int, flags int) VALUE {
-	charStr, cleanCharstr := string2Char(str)
-	defer cleanCharstr()
-
-	charEndp, cleanCharendp := string2Char(endp)
-	defer cleanCharendp()
+func RbIntParseCstr(str string, len SsizeT, endp **Char, ndigits *SizeT, base int, flags int) VALUE {
+	char, clean := string2Char(str)
+	defer clean()
 
 	var cNdigits C.size_t
-	ret := VALUE(C.rb_int_parse_cstr(charStr, C.ssize_t(len), charEndp, &cNdigits, C.int(base), C.int(flags)))
+	ret := VALUE(C.rb_int_parse_cstr(char, C.ssize_t(len), (**C.char)(unsafe.Pointer(endp)), &cNdigits, C.int(base), C.int(flags)))
 	*ndigits = SizeT(cNdigits)
 	return ret
 }
@@ -9011,10 +9008,10 @@ func RbType(obj VALUE) RubyValueType {
 // Original definition is following
 //
 //	int rb_typeddata_inherited_p(const rb_data_type_t *child, const rb_data_type_t *parent)
-func RbTypeddataInheritedP(child *RbDataTypeT, parent *RbDataTypeT) int {
+func RbTypeddataInheritedP(child *RbDataTypeT, parent *RbDataTypeT) Bool {
 	var cChild C.rb_data_type_t
 	var cParent C.rb_data_type_t
-	ret := int(C.rb_typeddata_inherited_p(&cChild, &cParent))
+	ret := Bool(C.rb_typeddata_inherited_p(&cChild, &cParent))
 	*child = RbDataTypeT(cChild)
 	*parent = RbDataTypeT(cParent)
 	return ret
@@ -9025,9 +9022,9 @@ func RbTypeddataInheritedP(child *RbDataTypeT, parent *RbDataTypeT) int {
 // Original definition is following
 //
 //	int rb_typeddata_is_kind_of(VALUE obj, const rb_data_type_t *data_type)
-func RbTypeddataIsKindOf(obj VALUE, data_type *RbDataTypeT) int {
+func RbTypeddataIsKindOf(obj VALUE, data_type *RbDataTypeT) Bool {
 	var cDataType C.rb_data_type_t
-	ret := int(C.rb_typeddata_is_kind_of(C.VALUE(obj), &cDataType))
+	ret := Bool(C.rb_typeddata_is_kind_of(C.VALUE(obj), &cDataType))
 	*data_type = RbDataTypeT(cDataType)
 	return ret
 }
