@@ -9,7 +9,11 @@ group :development do
   gem "rubocop", require: false
   gem "rubocop_auto_corrector", require: false
   gem "rubocop-on-rbs", require: false
-  gem "ruby_header_parser", ">= 0.4.2"
+
+  # ref. https://github.com/ruby-go-gem/ruby_header_parser/pull/104
+  # gem "ruby_header_parser", ">= 0.4.2"
+  gem "ruby_header_parser", github: "ruby-go-gem/ruby_header_parser", branch: "fix_ruby_4.1"
+
   gem "yard"
 end
 
