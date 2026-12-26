@@ -161,8 +161,9 @@ open http://localhost:6060/pkg/github.com/ruby-go-gem/go-gem-wrapper/ruby/
 5. Add new version to [_tools/ruby_h_to_go/config.yml](_tools/ruby_h_to_go/config.yml)
 6. Run `bundle exec rake ruby_h_to_go` in latest ruby version
 7. Run `bundle exec rake ruby_h_to_go` in [`default_tag`](_tools/ruby_h_to_go/config.yml) ruby version
-8. [Release new version](#release)
-9. Update ruby version in [.tool-versions](.tool-versions)
+8. Create Pull Request
+9. [Release new version](#release)
+10. Update ruby version in [.tool-versions](.tool-versions)
 
 ## Original idea
 [Ruby meets Go - RubyKaigi 2015](https://rubykaigi.org/2015/presentations/mmasaki/)
