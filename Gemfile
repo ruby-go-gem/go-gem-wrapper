@@ -9,7 +9,7 @@ group :development do
   gem "rubocop", require: false
   gem "rubocop_auto_corrector", require: false
   gem "rubocop-on-rbs", require: false
-  gem "ruby_header_parser", ">= 0.4.2"
+  gem "ruby_header_parser", ">= 0.6.0"
   gem "yard"
 end
 
