@@ -1,5 +1,29 @@
 # [Unreleased]
-**Full Changelog**: https://github.com/ruby-go-gem/go-gem-wrapper/compare/v0.12.0...main
+**Full Changelog**: https://github.com/ruby-go-gem/go-gem-wrapper/compare/v0.13.0...main
+
+# [v0.13.0](https://github.com/ruby-go-gem/go-gem-wrapper/releases/tag/v0.13.0) - 2026-12-26
+## Go
+### New Features
+* Support Ruby 4.1 by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/529
+
+## Ruby
+### New Features
+* Support Ruby 4.1 by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/529
+
+## ruby_h_to_go
+### New Features
+* Support Ruby 4.1 by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/529
+
+## Other
+### Other changes
+* Bump ruby/setup-ruby from 1.346.0 to 1.349.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/523
+* Bump step-security/harden-runner from 2.23.0 to 2.24.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/525
+* Bump softprops/action-gh-release from 3.0.4 to 3.0.6 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/522
+* Bump rubygems/release-gem from 1.4.2 to 1.5.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/524
+* Bump step-security/harden-runner from 2.24.0 to 2.24.1 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/527
+* Bump ruby/setup-ruby from 1.349.0 to 1.351.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/528
+
+**Full Changelog**: https://github.com/ruby-go-gem/go-gem-wrapper/compare/v0.12.0...v0.13.0
 
 # [v0.12.0](https://github.com/ruby-go-gem/go-gem-wrapper/releases/tag/v0.12.0) - 2026-12-22
 ## Go
