@@ -143,6 +143,14 @@ module Example
       assert { Example::Jump.yield_with_defer { :ok } == :ok }
     end
 
+    test "exception in method written in C doesn't leak Go stack" do
+      assert_no_stack_leak do
+        Example::Jump.raise_in_c
+      rescue ArgumentError
+        # nop
+      end
+    end
+
     test "arguments and arity are kept" do
       assert { Example::Jump.args == [] }
       assert { Example::Jump.args(1, 2) == [1, 2] }

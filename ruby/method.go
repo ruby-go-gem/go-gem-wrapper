@@ -18,6 +18,29 @@ const arityBlock = 16
 
 var registerMethodMutex sync.Mutex
 
+// cFunctions has pointers passed to [CFunction]. This is guarded by registerMethodMutex
+var cFunctions = map[unsafe.Pointer]struct{}{}
+
+// CFunction marks ptr as a function written in C, and returns ptr as is.
+//
+// Functions passed to [RbDefineMethod], [RbProtect] etc. are called via Go to unwind Go frames when Ruby jumps
+// (e.g. exception). But a function written in C jumps by itself and skips the Go frames, so the Go stack leaks.
+// Functions marked by CFunction are called directly from Ruby.
+//
+// Don't use this for functions implemented in Go.
+//
+// Example
+//
+//	ruby.RbDefineMethod(rb_cFoo, "bar", ruby.CFunction(C.rb_foo_bar), 0)
+func CFunction(ptr unsafe.Pointer) unsafe.Pointer {
+	registerMethodMutex.Lock()
+	defer registerMethodMutex.Unlock()
+
+	cFunctions[ptr] = struct{}{}
+
+	return ptr
+}
+
 // toCMethodPointer converts a pointer of Go method to a C function pointer which can be passed to `rb_define_method` etc.
 //
 // The returned function calls the method and resumes jumps of Ruby after all Go frames have returned.
@@ -44,6 +67,10 @@ func toCBlockPointer(fun RbBlockCallFuncT) C.rb_block_call_func_t {
 func registerGoFunction(ptr unsafe.Pointer, arity int) *[0]byte {
 	registerMethodMutex.Lock()
 	defer registerMethodMutex.Unlock()
+
+	if _, ok := cFunctions[ptr]; ok {
+		return toCFunctionPointer(ptr)
+	}
 
 	return toCFunctionPointer(C.register_go_method(ptr, C.int(arity)))
 }

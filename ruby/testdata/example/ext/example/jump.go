@@ -7,6 +7,7 @@ VALUE rb_example_jump_yield_with_defer(VALUE self);
 VALUE rb_example_jump_deferred_count(VALUE self);
 VALUE rb_example_jump_raise(VALUE self, VALUE message);
 VALUE rb_example_jump_raise_directly(VALUE self);
+VALUE rb_example_jump_raise_in_c(VALUE self);
 VALUE rb_example_jump_protect(VALUE self, VALUE message);
 VALUE rb_example_jump_rescue(VALUE self, VALUE message);
 VALUE rb_example_jump_go_stack_size(VALUE self);
@@ -155,6 +156,7 @@ func defineMethodsToExampleJump(rb_mExample ruby.VALUE) {
 	ruby.RbDefineSingletonMethod(rb_mJump, "deferred_count", C.rb_example_jump_deferred_count, 0)
 	ruby.RbDefineSingletonMethod(rb_mJump, "raise_error", C.rb_example_jump_raise, 1)
 	ruby.RbDefineSingletonMethod(rb_mJump, "raise_directly", C.rb_example_jump_raise_directly, 0)
+	ruby.RbDefineSingletonMethod(rb_mJump, "raise_in_c", ruby.CFunction(C.rb_example_jump_raise_in_c), 0)
 	ruby.RbDefineSingletonMethod(rb_mJump, "protect", C.rb_example_jump_protect, 1)
 	ruby.RbDefineSingletonMethod(rb_mJump, "rescue_error", C.rb_example_jump_rescue, 1)
 	ruby.RbDefineSingletonMethod(rb_mJump, "call_each", C.rb_example_jump_each, 2)
