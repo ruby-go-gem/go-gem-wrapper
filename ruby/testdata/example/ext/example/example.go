@@ -70,6 +70,7 @@ func Init_example() {
 	ruby.RbDefineClass("TestRbDefineClass", ruby.VALUE(C.rb_cObject))
 
 	defineMethodsToExampleTests(rb_mExample)
+	defineMethodsToExampleJump(rb_mExample)
 	defineMethodsToExampleGoStruct(rb_mExample)
 	defineMethodsToExampleBenchmark(rb_mExample)
 }
