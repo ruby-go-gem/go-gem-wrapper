@@ -123,9 +123,15 @@ func rb_example_yield_within_goroutine(_ C.VALUE, arg C.VALUE) C.VALUE {
 * Results of `Call` are protected from Ruby's GC only until `WithCallerThread` returns. To build an object from multiple results (e.g. `ruby.Slice2rbAry`), do it within another `Call`
 * Ruby objects referenced only from Go aren't protected from GC. When objects created before `WithCallerThread` are used in it, pass them as `ruby.WithCallerThread(func(th *ruby.CallerThread) { ... }, value1, value2)`
 * Don't call `Call` and `Do` within a function passed to them, because it causes a deadlock
-* Ruby exceptions, `break` and `throw` jump over Go frames, which cgo doesn't support. Each jump leaks a part of the Go stack, and the process finally crashes after a large number of jumps (hundreds of thousands in our measurement)
-  * This isn't specific to `ruby.WithCallerThread`. `ruby.RbRaise` and `ruby.RbYield` have the same limitation
-  * Don't use them for regular control flow in long-running processes. Rescue exceptions within the Ruby block instead
+
+## Exceptions
+When a Ruby exception, `break` or `throw` leaves a method implemented in Go, it is carried by Go's `panic` and resumed after all Go functions have returned. So `defer` is executed as usual.
+
+* If you use `recover()`, panic again with values which aren't yours. Otherwise the Ruby exception is lost
+* Go functions are skipped without executing `defer`, and a part of the Go stack leaks in the following cases. Don't raise exceptions repeatedly in them, because the process finally crashes with a stack overflow
+  * A C function which isn't listed in [ruby/protected_function.h](ruby/protected_function.h), or is called directly like `C.rb_exc_raise`, raises an exception
+  * An exception is raised in a function which isn't called as a method, a block, or a callback of `RbProtect`, `RbEnsure`, `RbRescue`, `RbMutexSynchronize`, `RbHashForeach` and `RbSetForeach` (e.g. the `Init` function and callbacks of `RbIvarForeach`)
+* When you pass a function written in C to `RbDefineMethod` etc., wrap it like `ruby.RbDefineMethod(klass, "name", ruby.CFunction(C.rb_foo), 0)`. Otherwise exceptions raised in it leak a part of the Go stack, and it can't catch exceptions raised by Go functions
 
 ## Coverage
 We provide auto-generated bindings for (almost) all CRuby functions available when including `ruby.h` :muscle:
@@ -185,6 +191,9 @@ godoc
 ```
 
 open http://localhost:6060/pkg/github.com/ruby-go-gem/go-gem-wrapper/ruby/
+
+### Call C functions which may raise exceptions
+Add them to [ruby/protected_function.h](ruby/protected_function.h), and run `bundle exec rake ruby_h_to_go` with all supported ruby versions.
 
 ### Release
 1. Run `bundle exec rake changelog`

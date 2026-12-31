@@ -1,6 +1,6 @@
 #include <stdint.h>
 
-#include "ruby.h"
+#include "protected_function.h"
 #include "ruby/thread.h"
 
 // Results of go_caller_thread_wait. These must be kept in sync with caller_thread.go
@@ -12,7 +12,7 @@
 // Defined in caller_thread.go
 uintptr_t go_caller_thread_wait(uintptr_t);
 void go_caller_thread_interrupt(uintptr_t);
-VALUE go_caller_thread_run_job(uintptr_t);
+int go_caller_thread_run_job(uintptr_t, VALUE *);
 void go_caller_thread_close(uintptr_t);
 
 static void *
@@ -43,7 +43,15 @@ caller_thread_loop(VALUE handle)
         }
 
         if (state == CALLER_THREAD_JOB) {
-            VALUE result = go_caller_thread_run_job((uintptr_t)handle);
+            VALUE result = Qnil;
+            unreturned_go_calls++;
+            int job_state = go_caller_thread_run_job((uintptr_t)handle, &result);
+            unreturned_go_calls--;
+
+            // No Go frame of the job remains here
+            if (job_state) {
+                rb_jump_tag(job_state);
+            }
 
             if (!RB_SPECIAL_CONST_P(result)) {
                 rb_ary_push(results, result);
@@ -63,7 +71,15 @@ caller_thread_close(VALUE handle)
     return Qnil;
 }
 
-void
+static VALUE
+caller_thread_run(VALUE handle)
+{
+    // Goroutines waiting for the Ruby thread must be released even if the loop is left by a jump
+    return rb_ensure(caller_thread_loop, handle, caller_thread_close, handle);
+}
+
+// Returns the state of a jump occurred in the loop
+int
 run_caller_thread(uintptr_t handle, const VALUE *values, size_t len)
 {
     // Ruby's GC scans the machine stack but not Go's memory, so values are copied to the stack before any allocation
@@ -72,11 +88,12 @@ run_caller_thread(uintptr_t handle, const VALUE *values, size_t len)
         guarded[i] = values[i];
     }
 
-    // Exceptions, `break` and `throw` skip Go's `defer`, so rb_ensure is needed to release goroutines
-    rb_ensure(caller_thread_loop, (VALUE)handle, caller_thread_close, (VALUE)handle);
+    int state = protected_call(caller_thread_run, (VALUE)handle);
 
     // Keep the copied values alive until here
     for (size_t i = 0; i < len; i++) {
         (void)guarded[i];
     }
+
+    return state;
 }

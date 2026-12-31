@@ -30,7 +30,7 @@ RSpec.describe RubyHToGo::FunctionDefinition do
           char, clean := string2Char(mid)
           defer clean()
 
-          C.rb_define_method(C.VALUE(klass), char, toCFunctionPointer(arg3), C.int(arity))
+          C.rb_define_method(C.VALUE(klass), char, toCMethodPointer(arg3, arity), C.int(arity))
           }
 
         GO
@@ -65,15 +65,99 @@ RSpec.describe RubyHToGo::FunctionDefinition do
           //	VALUE rb_block_call(VALUE obj, ID mid, int argc, const VALUE *argv, rb_block_call_func_t proc, VALUE data2)
           func RbBlockCall(obj VALUE, mid ID, argc int, argv *VALUE, proc RbBlockCallFuncT, data2 VALUE) VALUE {
           var cArgv C.VALUE
-          ret := VALUE(C.rb_block_call(C.VALUE(obj), C.ID(mid), C.int(argc), &cArgv, C.rb_block_call_func_t(proc), C.VALUE(data2)))
+          result := C.protected_rb_block_call(C.VALUE(obj), C.ID(mid), C.int(argc), &cArgv, toCBlockPointer(proc), C.VALUE(data2))
+          checkJump(result.state)
           *argv = VALUE(cArgv)
-          return ret
+          return VALUE(result.ret)
           }
 
         GO
       end
 
       it { should eq go_content }
+    end
+
+    context "rb_exc_raise" do
+      let(:definition) do
+        RubyHeaderParser::FunctionDefinition.new(
+          name:       "rb_exc_raise",
+          definition: "void rb_exc_raise(VALUE exc)",
+          typeref:    typeref(type: "void"),
+          args:       [
+            argument(type: "VALUE", name: "exc"),
+          ],
+        )
+      end
+
+      let(:go_content) do
+        <<~GO
+          // RbExcRaise calls `rb_exc_raise` in C
+          //
+          // Original definition is following
+          //
+          //	void rb_exc_raise(VALUE exc)
+          func RbExcRaise(exc VALUE)  {
+          result := C.protected_rb_exc_raise(C.VALUE(exc))
+          checkJump(result.state)
+          }
+
+        GO
+      end
+
+      it { should eq go_content }
+    end
+
+    context "rb_rescue" do
+      let(:definition) do
+        RubyHeaderParser::FunctionDefinition.new(
+          name:       "rb_rescue",
+          definition: "VALUE rb_rescue(VALUE (*b_proc)(VALUE), VALUE data1, VALUE (*r_proc)(VALUE, VALUE), VALUE data2)", # rubocop:disable Layout/LineLength
+          typeref:    typeref(type: "VALUE"),
+          args:       [
+            argument(type: "VALUE", name: "arg1", pointer: :function),
+            argument(type: "VALUE", name: "data1"),
+            argument(type: "VALUE", name: "arg3", pointer: :function),
+            argument(type: "VALUE", name: "data2"),
+          ],
+        )
+      end
+
+      it "wraps callbacks with their numbers of arguments" do
+        should include "C.protected_rb_rescue(toCCallbackPointer(arg1, 0), C.VALUE(data1), toCCallbackPointer(arg3, 1), C.VALUE(data2))" # rubocop:disable Layout/LineLength
+      end
+    end
+
+    context "rb_set_foreach" do
+      let(:definition) do
+        RubyHeaderParser::FunctionDefinition.new(
+          name:       "rb_set_foreach",
+          definition: "void rb_set_foreach(VALUE set, int (*func)(VALUE element, VALUE arg), VALUE arg)",
+          typeref:    typeref(type: "void"),
+          args:       [
+            argument(type: "VALUE", name: "set"),
+            argument(type: "int", name: "arg2", pointer: :function),
+            argument(type: "VALUE", name: "arg"),
+          ],
+        )
+      end
+
+      it { should include "C.protected_rb_set_foreach(C.VALUE(set), registerGoFunction(arg2, aritySetForeach), C.VALUE(arg))" } # rubocop:disable Layout/LineLength
+    end
+
+    context "rb_define_alloc_func" do
+      let(:definition) do
+        RubyHeaderParser::FunctionDefinition.new(
+          name:       "rb_define_alloc_func",
+          definition: "void rb_define_alloc_func(VALUE klass, rb_alloc_func_t func)",
+          typeref:    typeref(type: "void"),
+          args:       [
+            argument(type: "VALUE", name: "klass"),
+            argument(type: "rb_alloc_func_t", name: "func"),
+          ],
+        )
+      end
+
+      it { should include "C.rb_define_alloc_func(C.VALUE(klass), C.rb_alloc_func_t(toCMethodPointer(fun, 0)))" }
     end
 
     context "rb_funcallv" do
@@ -99,7 +183,9 @@ RSpec.describe RubyHToGo::FunctionDefinition do
           //
           //	VALUE rb_funcallv(VALUE recv, ID mid, int argc, const VALUE *argv)
           func RbFuncallv(recv VALUE, mid ID, argc int, argv []VALUE) VALUE {
-          return VALUE(C.rb_funcallv(C.VALUE(recv), C.ID(mid), C.int(argc), toCArray[VALUE, C.VALUE](argv)))
+          result := C.protected_rb_funcallv(C.VALUE(recv), C.ID(mid), C.int(argc), toCArray[VALUE, C.VALUE](argv))
+          checkJump(result.state)
+          return VALUE(result.ret)
           }
 
         GO
@@ -215,7 +301,9 @@ RSpec.describe RubyHToGo::FunctionDefinition do
           //
           //	rb_big2ll(VALUE)
           func RbBig2Ll(arg1 VALUE) Longlong {
-          return Longlong(C.rb_big2ll(C.VALUE(arg1)))
+          result := C.protected_rb_big2ll(C.VALUE(arg1))
+          checkJump(result.state)
+          return Longlong(result.ret)
           }
 
         GO
@@ -244,7 +332,9 @@ RSpec.describe RubyHToGo::FunctionDefinition do
           //
           //	rb_big2ull(VALUE)
           func RbBig2Ull(arg1 VALUE) Ulonglong {
-          return Ulonglong(C.rb_big2ull(C.VALUE(arg1)))
+          result := C.protected_rb_big2ull(C.VALUE(arg1))
+          checkJump(result.state)
+          return Ulonglong(result.ret)
           }
 
         GO

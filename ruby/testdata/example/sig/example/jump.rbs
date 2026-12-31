@@ -1,0 +1,18 @@
+module Example
+  module Jump
+    def self.yield_with_defer: () { (nil) -> untyped } -> untyped
+    def self.deferred_count: () -> Integer
+    def self.raise_error: (String message) -> bot
+    def self.raise_directly: () -> bot
+    def self.raise_in_c: () -> bot
+    def self.protect: (String message) -> bot
+    def self.rescue_error: (String message) -> ArgumentError
+    def self.call_each: (Array[untyped] ary, untyped stop) { (untyped) -> untyped } -> untyped
+    def self.hash_foreach: (Hash[untyped, untyped] hash) { (untyped) -> untyped } -> Hash[untyped, untyped]
+    def self.set_foreach: (Set[untyped] set) { (untyped) -> untyped } -> Set[untyped]
+    def self.go_stack_size: () -> Integer
+    def self.args: (*untyped args) -> Array[untyped]
+    def self.args_array: (*untyped args) -> Array[untyped]
+    def self.args3: (untyped a, untyped b, untyped c) -> Array[untyped]
+  end
+end

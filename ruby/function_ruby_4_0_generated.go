@@ -8,7 +8,7 @@
 package ruby
 
 /*
-#include "ruby.h"
+#include "protected_function.h"
 */
 import "C"
 
@@ -40,7 +40,9 @@ func RARRAY_EMBED_LEN(ary VALUE) Long {
 //
 //	RARRAY_LENINT(VALUE ary)
 func RARRAY_LENINT(ary VALUE) int {
-	return int(C.RARRAY_LENINT(C.VALUE(ary)))
+	result := C.protected_RARRAY_LENINT(C.VALUE(ary))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RARRAY_PTR calls `RARRAY_PTR` in C
@@ -418,7 +420,9 @@ func RSTRING_LEN(str VALUE) Long {
 //
 //	RSTRING_LENINT(VALUE str)
 func RSTRING_LENINT(str VALUE) int {
-	return int(C.RSTRING_LENINT(C.VALUE(str)))
+	result := C.protected_RSTRING_LENINT(C.VALUE(str))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RSTRING_PTR calls `RSTRING_PTR` in C
@@ -436,7 +440,9 @@ func RSTRING_PTR(str VALUE) *Char {
 //
 //	VALUE rb_Array(VALUE val)
 func RbArray(val VALUE) VALUE {
-	return VALUE(C.rb_Array(C.VALUE(val)))
+	result := C.protected_rb_Array(C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplex calls `rb_Complex` in C
@@ -445,7 +451,9 @@ func RbArray(val VALUE) VALUE {
 //
 //	VALUE rb_Complex(VALUE real, VALUE imag)
 func RbComplex(real VALUE, imag VALUE) VALUE {
-	return VALUE(C.rb_Complex(C.VALUE(real), C.VALUE(imag)))
+	result := C.protected_rb_Complex(C.VALUE(real), C.VALUE(imag))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbFloat calls `rb_Float` in C
@@ -454,7 +462,9 @@ func RbComplex(real VALUE, imag VALUE) VALUE {
 //
 //	VALUE rb_Float(VALUE val)
 func RbFloat(val VALUE) VALUE {
-	return VALUE(C.rb_Float(C.VALUE(val)))
+	result := C.protected_rb_Float(C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbInteger calls `rb_Integer` in C
@@ -463,7 +473,9 @@ func RbFloat(val VALUE) VALUE {
 //
 //	VALUE rb_Integer(VALUE val)
 func RbInteger(val VALUE) VALUE {
-	return VALUE(C.rb_Integer(C.VALUE(val)))
+	result := C.protected_rb_Integer(C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRational calls `rb_Rational` in C
@@ -472,7 +484,9 @@ func RbInteger(val VALUE) VALUE {
 //
 //	VALUE rb_Rational(VALUE num, VALUE den)
 func RbRational(num VALUE, den VALUE) VALUE {
-	return VALUE(C.rb_Rational(C.VALUE(num), C.VALUE(den)))
+	result := C.protected_rb_Rational(C.VALUE(num), C.VALUE(den))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbString calls `rb_String` in C
@@ -481,7 +495,9 @@ func RbRational(num VALUE, den VALUE) VALUE {
 //
 //	VALUE rb_String(VALUE val)
 func RbString(val VALUE) VALUE {
-	return VALUE(C.rb_String(C.VALUE(val)))
+	result := C.protected_rb_String(C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAbsintNumwords calls `rb_absint_numwords` in C
@@ -532,7 +548,8 @@ func RbAddEventHook(fun RbEventHookFuncT, events RbEventFlagT, data VALUE) {
 //
 //	void rb_alias(VALUE klass, ID dst, ID src)
 func RbAlias(klass VALUE, dst ID, src ID) {
-	C.rb_alias(C.VALUE(klass), C.ID(dst), C.ID(src))
+	result := C.protected_rb_alias(C.VALUE(klass), C.ID(dst), C.ID(src))
+	checkJump(result.state)
 }
 
 // RbAliasVariable calls `rb_alias_variable` in C
@@ -541,7 +558,8 @@ func RbAlias(klass VALUE, dst ID, src ID) {
 //
 //	void rb_alias_variable(ID dst, ID src)
 func RbAliasVariable(dst ID, src ID) {
-	C.rb_alias_variable(C.ID(dst), C.ID(src))
+	result := C.protected_rb_alias_variable(C.ID(dst), C.ID(src))
+	checkJump(result.state)
 }
 
 // RbAllocTmpBuffer calls `rb_alloc_tmp_buffer` in C
@@ -586,7 +604,9 @@ func RbAllocTmpBufferWithCount(store *VALUE, len SizeT, count SizeT) unsafe.Poin
 //
 //	VALUE rb_any_to_s(VALUE obj)
 func RbAnyToS(obj VALUE) VALUE {
-	return VALUE(C.rb_any_to_s(C.VALUE(obj)))
+	result := C.protected_rb_any_to_s(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbApply calls `rb_apply` in C
@@ -595,7 +615,9 @@ func RbAnyToS(obj VALUE) VALUE {
 //
 //	VALUE rb_apply(VALUE recv, ID mid, VALUE args)
 func RbApply(recv VALUE, mid ID, args VALUE) VALUE {
-	return VALUE(C.rb_apply(C.VALUE(recv), C.ID(mid), C.VALUE(args)))
+	result := C.protected_rb_apply(C.VALUE(recv), C.ID(mid), C.VALUE(args))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbArithmeticSequenceBegLenStep calls `rb_arithmetic_sequence_beg_len_step` in C
@@ -607,11 +629,12 @@ func RbArithmeticSequenceBegLenStep(as VALUE, begp *Long, lenp *Long, stepp *Lon
 	var cBegp C.long
 	var cLenp C.long
 	var cStepp C.long
-	ret := VALUE(C.rb_arithmetic_sequence_beg_len_step(C.VALUE(as), &cBegp, &cLenp, &cStepp, C.long(len), C.int(err)))
+	result := C.protected_rb_arithmetic_sequence_beg_len_step(C.VALUE(as), &cBegp, &cLenp, &cStepp, C.long(len), C.int(err))
+	checkJump(result.state)
 	*begp = Long(cBegp)
 	*lenp = Long(cLenp)
 	*stepp = Long(cStepp)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbArithmeticSequenceExtract calls `rb_arithmetic_sequence_extract` in C
@@ -621,9 +644,10 @@ func RbArithmeticSequenceBegLenStep(as VALUE, begp *Long, lenp *Long, stepp *Lon
 //	int rb_arithmetic_sequence_extract(VALUE as, rb_arithmetic_sequence_components_t *buf)
 func RbArithmeticSequenceExtract(as VALUE, buf *RbArithmeticSequenceComponentsT) int {
 	var cBuf C.rb_arithmetic_sequence_components_t
-	ret := int(C.rb_arithmetic_sequence_extract(C.VALUE(as), &cBuf))
+	result := C.protected_rb_arithmetic_sequence_extract(C.VALUE(as), &cBuf)
+	checkJump(result.state)
 	*buf = RbArithmeticSequenceComponentsT(cBuf)
-	return ret
+	return int(result.ret)
 }
 
 // RbArrayConstPtr calls `rb_array_const_ptr` in C
@@ -651,9 +675,10 @@ func RbArrayLen(a VALUE) Long {
 //	VALUE rb_ary_aref(int argc, const VALUE *argv, VALUE ary)
 func RbAryAref(argc int, argv *VALUE, ary VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_ary_aref(C.int(argc), &cArgv, C.VALUE(ary)))
+	result := C.protected_rb_ary_aref(C.int(argc), &cArgv, C.VALUE(ary))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbAryAssoc calls `rb_ary_assoc` in C
@@ -662,7 +687,9 @@ func RbAryAref(argc int, argv *VALUE, ary VALUE) VALUE {
 //
 //	VALUE rb_ary_assoc(VALUE alist, VALUE key)
 func RbAryAssoc(alist VALUE, key VALUE) VALUE {
-	return VALUE(C.rb_ary_assoc(C.VALUE(alist), C.VALUE(key)))
+	result := C.protected_rb_ary_assoc(C.VALUE(alist), C.VALUE(key))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryCat calls `rb_ary_cat` in C
@@ -672,9 +699,10 @@ func RbAryAssoc(alist VALUE, key VALUE) VALUE {
 //	VALUE rb_ary_cat(VALUE ary, const VALUE *train, long len)
 func RbAryCat(ary VALUE, train *VALUE, len Long) VALUE {
 	var cTrain C.VALUE
-	ret := VALUE(C.rb_ary_cat(C.VALUE(ary), &cTrain, C.long(len)))
+	result := C.protected_rb_ary_cat(C.VALUE(ary), &cTrain, C.long(len))
+	checkJump(result.state)
 	*train = VALUE(cTrain)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbAryClear calls `rb_ary_clear` in C
@@ -683,7 +711,9 @@ func RbAryCat(ary VALUE, train *VALUE, len Long) VALUE {
 //
 //	VALUE rb_ary_clear(VALUE ary)
 func RbAryClear(ary VALUE) VALUE {
-	return VALUE(C.rb_ary_clear(C.VALUE(ary)))
+	result := C.protected_rb_ary_clear(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryCmp calls `rb_ary_cmp` in C
@@ -692,7 +722,9 @@ func RbAryClear(ary VALUE) VALUE {
 //
 //	VALUE rb_ary_cmp(VALUE lhs, VALUE rhs)
 func RbAryCmp(lhs VALUE, rhs VALUE) VALUE {
-	return VALUE(C.rb_ary_cmp(C.VALUE(lhs), C.VALUE(rhs)))
+	result := C.protected_rb_ary_cmp(C.VALUE(lhs), C.VALUE(rhs))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryConcat calls `rb_ary_concat` in C
@@ -701,7 +733,9 @@ func RbAryCmp(lhs VALUE, rhs VALUE) VALUE {
 //
 //	VALUE rb_ary_concat(VALUE lhs, VALUE rhs)
 func RbAryConcat(lhs VALUE, rhs VALUE) VALUE {
-	return VALUE(C.rb_ary_concat(C.VALUE(lhs), C.VALUE(rhs)))
+	result := C.protected_rb_ary_concat(C.VALUE(lhs), C.VALUE(rhs))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryDelete calls `rb_ary_delete` in C
@@ -710,7 +744,9 @@ func RbAryConcat(lhs VALUE, rhs VALUE) VALUE {
 //
 //	VALUE rb_ary_delete(VALUE ary, VALUE elem)
 func RbAryDelete(ary VALUE, elem VALUE) VALUE {
-	return VALUE(C.rb_ary_delete(C.VALUE(ary), C.VALUE(elem)))
+	result := C.protected_rb_ary_delete(C.VALUE(ary), C.VALUE(elem))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryDeleteAt calls `rb_ary_delete_at` in C
@@ -719,7 +755,9 @@ func RbAryDelete(ary VALUE, elem VALUE) VALUE {
 //
 //	VALUE rb_ary_delete_at(VALUE ary, long pos)
 func RbAryDeleteAt(ary VALUE, pos Long) VALUE {
-	return VALUE(C.rb_ary_delete_at(C.VALUE(ary), C.long(pos)))
+	result := C.protected_rb_ary_delete_at(C.VALUE(ary), C.long(pos))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryDup calls `rb_ary_dup` in C
@@ -728,7 +766,9 @@ func RbAryDeleteAt(ary VALUE, pos Long) VALUE {
 //
 //	VALUE rb_ary_dup(VALUE ary)
 func RbAryDup(ary VALUE) VALUE {
-	return VALUE(C.rb_ary_dup(C.VALUE(ary)))
+	result := C.protected_rb_ary_dup(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryEach calls `rb_ary_each` in C
@@ -737,7 +777,9 @@ func RbAryDup(ary VALUE) VALUE {
 //
 //	VALUE rb_ary_each(VALUE ary)
 func RbAryEach(ary VALUE) VALUE {
-	return VALUE(C.rb_ary_each(C.VALUE(ary)))
+	result := C.protected_rb_ary_each(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryEntry calls `rb_ary_entry` in C
@@ -746,7 +788,9 @@ func RbAryEach(ary VALUE) VALUE {
 //
 //	VALUE rb_ary_entry(VALUE ary, long off)
 func RbAryEntry(ary VALUE, off Long) VALUE {
-	return VALUE(C.rb_ary_entry(C.VALUE(ary), C.long(off)))
+	result := C.protected_rb_ary_entry(C.VALUE(ary), C.long(off))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryFree calls `rb_ary_free` in C
@@ -782,7 +826,9 @@ func RbAryHiddenNew(capa Long) VALUE {
 //
 //	VALUE rb_ary_includes(VALUE ary, VALUE elem)
 func RbAryIncludes(ary VALUE, elem VALUE) VALUE {
-	return VALUE(C.rb_ary_includes(C.VALUE(ary), C.VALUE(elem)))
+	result := C.protected_rb_ary_includes(C.VALUE(ary), C.VALUE(elem))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryJoin calls `rb_ary_join` in C
@@ -791,7 +837,9 @@ func RbAryIncludes(ary VALUE, elem VALUE) VALUE {
 //
 //	VALUE rb_ary_join(VALUE ary, VALUE sep)
 func RbAryJoin(ary VALUE, sep VALUE) VALUE {
-	return VALUE(C.rb_ary_join(C.VALUE(ary), C.VALUE(sep)))
+	result := C.protected_rb_ary_join(C.VALUE(ary), C.VALUE(sep))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryModify calls `rb_ary_modify` in C
@@ -800,7 +848,8 @@ func RbAryJoin(ary VALUE, sep VALUE) VALUE {
 //
 //	void rb_ary_modify(VALUE ary)
 func RbAryModify(ary VALUE) {
-	C.rb_ary_modify(C.VALUE(ary))
+	result := C.protected_rb_ary_modify(C.VALUE(ary))
+	checkJump(result.state)
 }
 
 // RbAryNew calls `rb_ary_new` in C
@@ -839,7 +888,9 @@ func RbAryNewFromValues(n Long, elts *VALUE) VALUE {
 //
 //	VALUE rb_ary_plus(VALUE lhs, VALUE rhs)
 func RbAryPlus(lhs VALUE, rhs VALUE) VALUE {
-	return VALUE(C.rb_ary_plus(C.VALUE(lhs), C.VALUE(rhs)))
+	result := C.protected_rb_ary_plus(C.VALUE(lhs), C.VALUE(rhs))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryPop calls `rb_ary_pop` in C
@@ -848,7 +899,9 @@ func RbAryPlus(lhs VALUE, rhs VALUE) VALUE {
 //
 //	VALUE rb_ary_pop(VALUE ary)
 func RbAryPop(ary VALUE) VALUE {
-	return VALUE(C.rb_ary_pop(C.VALUE(ary)))
+	result := C.protected_rb_ary_pop(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryPtrUseEnd calls `rb_ary_ptr_use_end` in C
@@ -875,7 +928,9 @@ func RbAryPtrUseStart(ary VALUE) *VALUE {
 //
 //	VALUE rb_ary_push(VALUE ary, VALUE elem)
 func RbAryPush(ary VALUE, elem VALUE) VALUE {
-	return VALUE(C.rb_ary_push(C.VALUE(ary), C.VALUE(elem)))
+	result := C.protected_rb_ary_push(C.VALUE(ary), C.VALUE(elem))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryRassoc calls `rb_ary_rassoc` in C
@@ -884,7 +939,9 @@ func RbAryPush(ary VALUE, elem VALUE) VALUE {
 //
 //	VALUE rb_ary_rassoc(VALUE alist, VALUE key)
 func RbAryRassoc(alist VALUE, key VALUE) VALUE {
-	return VALUE(C.rb_ary_rassoc(C.VALUE(alist), C.VALUE(key)))
+	result := C.protected_rb_ary_rassoc(C.VALUE(alist), C.VALUE(key))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryReplace calls `rb_ary_replace` in C
@@ -893,7 +950,9 @@ func RbAryRassoc(alist VALUE, key VALUE) VALUE {
 //
 //	VALUE rb_ary_replace(VALUE copy, VALUE orig)
 func RbAryReplace(copy VALUE, orig VALUE) VALUE {
-	return VALUE(C.rb_ary_replace(C.VALUE(copy), C.VALUE(orig)))
+	result := C.protected_rb_ary_replace(C.VALUE(copy), C.VALUE(orig))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryResize calls `rb_ary_resize` in C
@@ -902,7 +961,9 @@ func RbAryReplace(copy VALUE, orig VALUE) VALUE {
 //
 //	VALUE rb_ary_resize(VALUE ary, long len)
 func RbAryResize(ary VALUE, len Long) VALUE {
-	return VALUE(C.rb_ary_resize(C.VALUE(ary), C.long(len)))
+	result := C.protected_rb_ary_resize(C.VALUE(ary), C.long(len))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryResurrect calls `rb_ary_resurrect` in C
@@ -911,7 +972,9 @@ func RbAryResize(ary VALUE, len Long) VALUE {
 //
 //	VALUE rb_ary_resurrect(VALUE ary)
 func RbAryResurrect(ary VALUE) VALUE {
-	return VALUE(C.rb_ary_resurrect(C.VALUE(ary)))
+	result := C.protected_rb_ary_resurrect(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryReverse calls `rb_ary_reverse` in C
@@ -920,7 +983,9 @@ func RbAryResurrect(ary VALUE) VALUE {
 //
 //	VALUE rb_ary_reverse(VALUE ary)
 func RbAryReverse(ary VALUE) VALUE {
-	return VALUE(C.rb_ary_reverse(C.VALUE(ary)))
+	result := C.protected_rb_ary_reverse(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryRotate calls `rb_ary_rotate` in C
@@ -929,7 +994,9 @@ func RbAryReverse(ary VALUE) VALUE {
 //
 //	VALUE rb_ary_rotate(VALUE ary, long rot)
 func RbAryRotate(ary VALUE, rot Long) VALUE {
-	return VALUE(C.rb_ary_rotate(C.VALUE(ary), C.long(rot)))
+	result := C.protected_rb_ary_rotate(C.VALUE(ary), C.long(rot))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbArySharedWithP calls `rb_ary_shared_with_p` in C
@@ -938,7 +1005,9 @@ func RbAryRotate(ary VALUE, rot Long) VALUE {
 //
 //	VALUE rb_ary_shared_with_p(VALUE lhs, VALUE rhs)
 func RbArySharedWithP(lhs VALUE, rhs VALUE) VALUE {
-	return VALUE(C.rb_ary_shared_with_p(C.VALUE(lhs), C.VALUE(rhs)))
+	result := C.protected_rb_ary_shared_with_p(C.VALUE(lhs), C.VALUE(rhs))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryShift calls `rb_ary_shift` in C
@@ -947,7 +1016,9 @@ func RbArySharedWithP(lhs VALUE, rhs VALUE) VALUE {
 //
 //	VALUE rb_ary_shift(VALUE ary)
 func RbAryShift(ary VALUE) VALUE {
-	return VALUE(C.rb_ary_shift(C.VALUE(ary)))
+	result := C.protected_rb_ary_shift(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbArySort calls `rb_ary_sort` in C
@@ -956,7 +1027,9 @@ func RbAryShift(ary VALUE) VALUE {
 //
 //	VALUE rb_ary_sort(VALUE ary)
 func RbArySort(ary VALUE) VALUE {
-	return VALUE(C.rb_ary_sort(C.VALUE(ary)))
+	result := C.protected_rb_ary_sort(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbArySortBang calls `rb_ary_sort_bang` in C
@@ -965,7 +1038,9 @@ func RbArySort(ary VALUE) VALUE {
 //
 //	VALUE rb_ary_sort_bang(VALUE ary)
 func RbArySortBang(ary VALUE) VALUE {
-	return VALUE(C.rb_ary_sort_bang(C.VALUE(ary)))
+	result := C.protected_rb_ary_sort_bang(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryStore calls `rb_ary_store` in C
@@ -974,7 +1049,8 @@ func RbArySortBang(ary VALUE) VALUE {
 //
 //	void rb_ary_store(VALUE ary, long key, VALUE val)
 func RbAryStore(ary VALUE, key Long, val VALUE) {
-	C.rb_ary_store(C.VALUE(ary), C.long(key), C.VALUE(val))
+	result := C.protected_rb_ary_store(C.VALUE(ary), C.long(key), C.VALUE(val))
+	checkJump(result.state)
 }
 
 // RbArySubseq calls `rb_ary_subseq` in C
@@ -983,7 +1059,9 @@ func RbAryStore(ary VALUE, key Long, val VALUE) {
 //
 //	VALUE rb_ary_subseq(VALUE ary, long beg, long len)
 func RbArySubseq(ary VALUE, beg Long, len Long) VALUE {
-	return VALUE(C.rb_ary_subseq(C.VALUE(ary), C.long(beg), C.long(len)))
+	result := C.protected_rb_ary_subseq(C.VALUE(ary), C.long(beg), C.long(len))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryToAry calls `rb_ary_to_ary` in C
@@ -992,7 +1070,9 @@ func RbArySubseq(ary VALUE, beg Long, len Long) VALUE {
 //
 //	VALUE rb_ary_to_ary(VALUE obj)
 func RbAryToAry(obj VALUE) VALUE {
-	return VALUE(C.rb_ary_to_ary(C.VALUE(obj)))
+	result := C.protected_rb_ary_to_ary(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryToS calls `rb_ary_to_s` in C
@@ -1001,7 +1081,9 @@ func RbAryToAry(obj VALUE) VALUE {
 //
 //	VALUE rb_ary_to_s(VALUE ary)
 func RbAryToS(ary VALUE) VALUE {
-	return VALUE(C.rb_ary_to_s(C.VALUE(ary)))
+	result := C.protected_rb_ary_to_s(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAryUnshift calls `rb_ary_unshift` in C
@@ -1010,7 +1092,9 @@ func RbAryToS(ary VALUE) VALUE {
 //
 //	VALUE rb_ary_unshift(VALUE ary, VALUE elem)
 func RbAryUnshift(ary VALUE, elem VALUE) VALUE {
-	return VALUE(C.rb_ary_unshift(C.VALUE(ary), C.VALUE(elem)))
+	result := C.protected_rb_ary_unshift(C.VALUE(ary), C.VALUE(elem))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAssertFailure calls `rb_assert_failure` in C
@@ -1037,7 +1121,9 @@ func RbAssertFailure(file string, line int, name string, expr string) {
 //
 //	VALUE rb_assoc_new(VALUE car, VALUE cdr)
 func RbAssocNew(car VALUE, cdr VALUE) VALUE {
-	return VALUE(C.rb_assoc_new(C.VALUE(car), C.VALUE(cdr)))
+	result := C.protected_rb_assoc_new(C.VALUE(car), C.VALUE(cdr))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAttr calls `rb_attr` in C
@@ -1046,7 +1132,8 @@ func RbAssocNew(car VALUE, cdr VALUE) VALUE {
 //
 //	void rb_attr(VALUE klass, ID name, int need_reader, int need_writer, int honour_visibility)
 func RbAttr(klass VALUE, name ID, need_reader int, need_writer int, honour_visibility int) {
-	C.rb_attr(C.VALUE(klass), C.ID(name), C.int(need_reader), C.int(need_writer), C.int(honour_visibility))
+	result := C.protected_rb_attr(C.VALUE(klass), C.ID(name), C.int(need_reader), C.int(need_writer), C.int(honour_visibility))
+	checkJump(result.state)
 }
 
 // RbAttrGet calls `rb_attr_get` in C
@@ -1064,7 +1151,9 @@ func RbAttrGet(obj VALUE, name ID) VALUE {
 //
 //	VALUE rb_autoload_load(VALUE space, ID name)
 func RbAutoloadLoad(space VALUE, name ID) VALUE {
-	return VALUE(C.rb_autoload_load(C.VALUE(space), C.ID(name)))
+	result := C.protected_rb_autoload_load(C.VALUE(space), C.ID(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbAutoloadP calls `rb_autoload_p` in C
@@ -1073,7 +1162,9 @@ func RbAutoloadLoad(space VALUE, name ID) VALUE {
 //
 //	VALUE rb_autoload_p(VALUE space, ID name)
 func RbAutoloadP(space VALUE, name ID) VALUE {
-	return VALUE(C.rb_autoload_p(C.VALUE(space), C.ID(name)))
+	result := C.protected_rb_autoload_p(C.VALUE(space), C.ID(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBackrefGet calls `rb_backref_get` in C
@@ -1109,7 +1200,9 @@ func RbBacktrace() {
 //
 //	double rb_big2dbl(VALUE x)
 func RbBig2Dbl(x VALUE) Double {
-	return Double(C.rb_big2dbl(C.VALUE(x)))
+	result := C.protected_rb_big2dbl(C.VALUE(x))
+	checkJump(result.state)
+	return Double(result.ret)
 }
 
 // RbBig2Ll calls `rb_big2ll` in C
@@ -1118,7 +1211,9 @@ func RbBig2Dbl(x VALUE) Double {
 //
 //	rb_big2ll(VALUE)
 func RbBig2Ll(arg1 VALUE) Longlong {
-	return Longlong(C.rb_big2ll(C.VALUE(arg1)))
+	result := C.protected_rb_big2ll(C.VALUE(arg1))
+	checkJump(result.state)
+	return Longlong(result.ret)
 }
 
 // RbBig2Long calls `rb_big2long` in C
@@ -1127,7 +1222,9 @@ func RbBig2Ll(arg1 VALUE) Longlong {
 //
 //	long rb_big2long(VALUE x)
 func RbBig2Long(x VALUE) Long {
-	return Long(C.rb_big2long(C.VALUE(x)))
+	result := C.protected_rb_big2long(C.VALUE(x))
+	checkJump(result.state)
+	return Long(result.ret)
 }
 
 // RbBig2Str calls `rb_big2str` in C
@@ -1136,7 +1233,9 @@ func RbBig2Long(x VALUE) Long {
 //
 //	VALUE rb_big2str(VALUE x, int base)
 func RbBig2Str(x VALUE, base int) VALUE {
-	return VALUE(C.rb_big2str(C.VALUE(x), C.int(base)))
+	result := C.protected_rb_big2str(C.VALUE(x), C.int(base))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBig2Ull calls `rb_big2ull` in C
@@ -1145,7 +1244,9 @@ func RbBig2Str(x VALUE, base int) VALUE {
 //
 //	rb_big2ull(VALUE)
 func RbBig2Ull(arg1 VALUE) Ulonglong {
-	return Ulonglong(C.rb_big2ull(C.VALUE(arg1)))
+	result := C.protected_rb_big2ull(C.VALUE(arg1))
+	checkJump(result.state)
+	return Ulonglong(result.ret)
 }
 
 // RbBig2Ulong calls `rb_big2ulong` in C
@@ -1154,7 +1255,9 @@ func RbBig2Ull(arg1 VALUE) Ulonglong {
 //
 //	unsigned long rb_big2ulong(VALUE x)
 func RbBig2Ulong(x VALUE) uint {
-	return uint(C.rb_big2ulong(C.VALUE(x)))
+	result := C.protected_rb_big2ulong(C.VALUE(x))
+	checkJump(result.state)
+	return uint(result.ret)
 }
 
 // RbBig2Comp calls `rb_big_2comp` in C
@@ -1172,7 +1275,9 @@ func RbBig2Comp(num VALUE) {
 //
 //	VALUE rb_big_and(VALUE x, VALUE y)
 func RbBigAnd(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_and(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_and(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigClone calls `rb_big_clone` in C
@@ -1199,7 +1304,9 @@ func RbBigCmp(lhs VALUE, rhs VALUE) VALUE {
 //
 //	VALUE rb_big_div(VALUE x, VALUE y)
 func RbBigDiv(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_div(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_div(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigDivmod calls `rb_big_divmod` in C
@@ -1208,7 +1315,9 @@ func RbBigDiv(x VALUE, y VALUE) VALUE {
 //
 //	VALUE rb_big_divmod(VALUE x, VALUE y)
 func RbBigDivmod(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_divmod(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_divmod(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigEq calls `rb_big_eq` in C
@@ -1235,7 +1344,9 @@ func RbBigEql(lhs VALUE, rhs VALUE) VALUE {
 //
 //	VALUE rb_big_idiv(VALUE x, VALUE y)
 func RbBigIdiv(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_idiv(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_idiv(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigLshift calls `rb_big_lshift` in C
@@ -1244,7 +1355,9 @@ func RbBigIdiv(x VALUE, y VALUE) VALUE {
 //
 //	VALUE rb_big_lshift(VALUE x, VALUE y)
 func RbBigLshift(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_lshift(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_lshift(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigMinus calls `rb_big_minus` in C
@@ -1253,7 +1366,9 @@ func RbBigLshift(x VALUE, y VALUE) VALUE {
 //
 //	VALUE rb_big_minus(VALUE x, VALUE y)
 func RbBigMinus(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_minus(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_minus(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigModulo calls `rb_big_modulo` in C
@@ -1262,7 +1377,9 @@ func RbBigMinus(x VALUE, y VALUE) VALUE {
 //
 //	VALUE rb_big_modulo(VALUE x, VALUE y)
 func RbBigModulo(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_modulo(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_modulo(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigMul calls `rb_big_mul` in C
@@ -1271,7 +1388,9 @@ func RbBigModulo(x VALUE, y VALUE) VALUE {
 //
 //	VALUE rb_big_mul(VALUE x, VALUE y)
 func RbBigMul(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_mul(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_mul(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigNew calls `rb_big_new` in C
@@ -1298,7 +1417,9 @@ func RbBigNorm(x VALUE) VALUE {
 //
 //	VALUE rb_big_or(VALUE x, VALUE y)
 func RbBigOr(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_or(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_or(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigPack calls `rb_big_pack` in C
@@ -1318,7 +1439,9 @@ func RbBigPack(val VALUE, buf *uint, num_longs Long) {
 //
 //	VALUE rb_big_plus(VALUE x, VALUE y)
 func RbBigPlus(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_plus(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_plus(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigPow calls `rb_big_pow` in C
@@ -1327,7 +1450,9 @@ func RbBigPlus(x VALUE, y VALUE) VALUE {
 //
 //	VALUE rb_big_pow(VALUE x, VALUE y)
 func RbBigPow(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_pow(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_pow(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigResize calls `rb_big_resize` in C
@@ -1345,7 +1470,9 @@ func RbBigResize(big VALUE, len SizeT) {
 //
 //	VALUE rb_big_rshift(VALUE x, VALUE y)
 func RbBigRshift(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_rshift(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_rshift(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigSign calls `rb_big_sign` in C
@@ -1375,7 +1502,9 @@ func RbBigUnpack(buf *uint, num_longs Long) VALUE {
 //
 //	VALUE rb_big_xor(VALUE x, VALUE y)
 func RbBigXor(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_big_xor(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_big_xor(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBigzeroP calls `rb_bigzero_p` in C
@@ -1393,7 +1522,9 @@ func RbBigzeroP(x VALUE) int {
 //
 //	VALUE rb_binding_new(void)
 func RbBindingNew() VALUE {
-	return VALUE(C.rb_binding_new())
+	result := C.protected_rb_binding_new()
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBlockCall calls `rb_block_call` in C
@@ -1403,9 +1534,10 @@ func RbBindingNew() VALUE {
 //	VALUE rb_block_call(VALUE obj, ID mid, int argc, const VALUE *argv, rb_block_call_func_t proc, VALUE data2)
 func RbBlockCall(obj VALUE, mid ID, argc int, argv *VALUE, proc RbBlockCallFuncT, data2 VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_block_call(C.VALUE(obj), C.ID(mid), C.int(argc), &cArgv, C.rb_block_call_func_t(proc), C.VALUE(data2)))
+	result := C.protected_rb_block_call(C.VALUE(obj), C.ID(mid), C.int(argc), &cArgv, toCBlockPointer(proc), C.VALUE(data2))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbBlockCallKw calls `rb_block_call_kw` in C
@@ -1415,9 +1547,10 @@ func RbBlockCall(obj VALUE, mid ID, argc int, argv *VALUE, proc RbBlockCallFuncT
 //	VALUE rb_block_call_kw(VALUE obj, ID mid, int argc, const VALUE *argv, rb_block_call_func_t proc, VALUE data2, int kw_splat)
 func RbBlockCallKw(obj VALUE, mid ID, argc int, argv *VALUE, proc RbBlockCallFuncT, data2 VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_block_call_kw(C.VALUE(obj), C.ID(mid), C.int(argc), &cArgv, C.rb_block_call_func_t(proc), C.VALUE(data2), C.int(kw_splat)))
+	result := C.protected_rb_block_call_kw(C.VALUE(obj), C.ID(mid), C.int(argc), &cArgv, toCBlockPointer(proc), C.VALUE(data2), C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbBlockGivenP calls `rb_block_given_p` in C
@@ -1435,7 +1568,9 @@ func RbBlockGivenP() int {
 //
 //	VALUE rb_block_lambda(void)
 func RbBlockLambda() VALUE {
-	return VALUE(C.rb_block_lambda())
+	result := C.protected_rb_block_lambda()
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBlockProc calls `rb_block_proc` in C
@@ -1444,7 +1579,9 @@ func RbBlockLambda() VALUE {
 //
 //	VALUE rb_block_proc(void)
 func RbBlockProc() VALUE {
-	return VALUE(C.rb_block_proc())
+	result := C.protected_rb_block_proc()
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbBugErrno calls `rb_bug_errno` in C
@@ -1466,9 +1603,10 @@ func RbBugErrno(msg string, err int) {
 //	VALUE rb_call_super(int argc, const VALUE *argv)
 func RbCallSuper(argc int, argv *VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_call_super(C.int(argc), &cArgv))
+	result := C.protected_rb_call_super(C.int(argc), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbCallSuperKw calls `rb_call_super_kw` in C
@@ -1478,9 +1616,10 @@ func RbCallSuper(argc int, argv *VALUE) VALUE {
 //	VALUE rb_call_super_kw(int argc, const VALUE *argv, int kw_splat)
 func RbCallSuperKw(argc int, argv *VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_call_super_kw(C.int(argc), &cArgv, C.int(kw_splat)))
+	result := C.protected_rb_call_super_kw(C.int(argc), &cArgv, C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbCatch calls `rb_catch` in C
@@ -1492,7 +1631,9 @@ func RbCatch(tag string, fun RbBlockCallFuncT, data VALUE) VALUE {
 	char, clean := string2Char(tag)
 	defer clean()
 
-	return VALUE(C.rb_catch(char, C.rb_block_call_func_t(fun), C.VALUE(data)))
+	result := C.protected_rb_catch(char, toCBlockPointer(fun), C.VALUE(data))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCatchObj calls `rb_catch_obj` in C
@@ -1501,7 +1642,9 @@ func RbCatch(tag string, fun RbBlockCallFuncT, data VALUE) VALUE {
 //
 //	VALUE rb_catch_obj(VALUE tag, rb_block_call_func_t func, VALUE data)
 func RbCatchObj(tag VALUE, fun RbBlockCallFuncT, data VALUE) VALUE {
-	return VALUE(C.rb_catch_obj(C.VALUE(tag), C.rb_block_call_func_t(fun), C.VALUE(data)))
+	result := C.protected_rb_catch_obj(C.VALUE(tag), toCBlockPointer(fun), C.VALUE(data))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCheckArity calls `rb_check_arity` in C
@@ -1510,7 +1653,9 @@ func RbCatchObj(tag VALUE, fun RbBlockCallFuncT, data VALUE) VALUE {
 //
 //	rb_check_arity(int argc, int min, int max)
 func RbCheckArity(argc int, min int, max int) int {
-	return int(C.rb_check_arity(C.int(argc), C.int(min), C.int(max)))
+	result := C.protected_rb_check_arity(C.int(argc), C.int(min), C.int(max))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbCheckArrayType calls `rb_check_array_type` in C
@@ -1519,7 +1664,9 @@ func RbCheckArity(argc int, min int, max int) int {
 //
 //	VALUE rb_check_array_type(VALUE obj)
 func RbCheckArrayType(obj VALUE) VALUE {
-	return VALUE(C.rb_check_array_type(C.VALUE(obj)))
+	result := C.protected_rb_check_array_type(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCheckConvertType calls `rb_check_convert_type` in C
@@ -1534,7 +1681,9 @@ func RbCheckConvertType(val VALUE, t int, name string, mid string) VALUE {
 	charMid, cleanCharmid := string2Char(mid)
 	defer cleanCharmid()
 
-	return VALUE(C.rb_check_convert_type(C.VALUE(val), C.int(t), charName, charMid))
+	result := C.protected_rb_check_convert_type(C.VALUE(val), C.int(t), charName, charMid)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCheckCopyable calls `rb_check_copyable` in C
@@ -1543,7 +1692,8 @@ func RbCheckConvertType(val VALUE, t int, name string, mid string) VALUE {
 //
 //	void rb_check_copyable(VALUE obj, VALUE orig)
 func RbCheckCopyable(obj VALUE, orig VALUE) {
-	C.rb_check_copyable(C.VALUE(obj), C.VALUE(orig))
+	result := C.protected_rb_check_copyable(C.VALUE(obj), C.VALUE(orig))
+	checkJump(result.state)
 }
 
 // RbCheckFrozen calls `rb_check_frozen` in C
@@ -1552,7 +1702,8 @@ func RbCheckCopyable(obj VALUE, orig VALUE) {
 //
 //	void rb_check_frozen(VALUE obj)
 func RbCheckFrozen(obj VALUE) {
-	C.rb_check_frozen(C.VALUE(obj))
+	result := C.protected_rb_check_frozen(C.VALUE(obj))
+	checkJump(result.state)
 }
 
 // RbCheckFrozenInline calls `rb_check_frozen_inline` in C
@@ -1561,7 +1712,8 @@ func RbCheckFrozen(obj VALUE) {
 //
 //	rb_check_frozen_inline(VALUE obj)
 func RbCheckFrozenInline(obj VALUE) {
-	C.rb_check_frozen_inline(C.VALUE(obj))
+	result := C.protected_rb_check_frozen_inline(C.VALUE(obj))
+	checkJump(result.state)
 }
 
 // RbCheckFuncall calls `rb_check_funcall` in C
@@ -1571,9 +1723,10 @@ func RbCheckFrozenInline(obj VALUE) {
 //	VALUE rb_check_funcall(VALUE recv, ID mid, int argc, const VALUE *argv)
 func RbCheckFuncall(recv VALUE, mid ID, argc int, argv *VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_check_funcall(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv))
+	result := C.protected_rb_check_funcall(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbCheckFuncallKw calls `rb_check_funcall_kw` in C
@@ -1583,9 +1736,10 @@ func RbCheckFuncall(recv VALUE, mid ID, argc int, argv *VALUE) VALUE {
 //	VALUE rb_check_funcall_kw(VALUE recv, ID mid, int argc, const VALUE *argv, int kw_splat)
 func RbCheckFuncallKw(recv VALUE, mid ID, argc int, argv *VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_check_funcall_kw(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.int(kw_splat)))
+	result := C.protected_rb_check_funcall_kw(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbCheckHashType calls `rb_check_hash_type` in C
@@ -1594,7 +1748,9 @@ func RbCheckFuncallKw(recv VALUE, mid ID, argc int, argv *VALUE, kw_splat int) V
 //
 //	VALUE rb_check_hash_type(VALUE obj)
 func RbCheckHashType(obj VALUE) VALUE {
-	return VALUE(C.rb_check_hash_type(C.VALUE(obj)))
+	result := C.protected_rb_check_hash_type(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCheckId calls `rb_check_id` in C
@@ -1604,9 +1760,10 @@ func RbCheckHashType(obj VALUE) VALUE {
 //	ID rb_check_id(volatile VALUE *namep)
 func RbCheckId(namep *VALUE) ID {
 	var cNamep C.VALUE
-	ret := ID(C.rb_check_id(&cNamep))
+	result := C.protected_rb_check_id(&cNamep)
+	checkJump(result.state)
 	*namep = VALUE(cNamep)
-	return ret
+	return ID(result.ret)
 }
 
 // RbCheckInheritable calls `rb_check_inheritable` in C
@@ -1615,7 +1772,8 @@ func RbCheckId(namep *VALUE) ID {
 //
 //	void rb_check_inheritable(VALUE super)
 func RbCheckInheritable(super VALUE) {
-	C.rb_check_inheritable(C.VALUE(super))
+	result := C.protected_rb_check_inheritable(C.VALUE(super))
+	checkJump(result.state)
 }
 
 // RbCheckStringType calls `rb_check_string_type` in C
@@ -1624,7 +1782,9 @@ func RbCheckInheritable(super VALUE) {
 //
 //	VALUE rb_check_string_type(VALUE obj)
 func RbCheckStringType(obj VALUE) VALUE {
-	return VALUE(C.rb_check_string_type(C.VALUE(obj)))
+	result := C.protected_rb_check_string_type(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCheckSymbol calls `rb_check_symbol` in C
@@ -1634,9 +1794,10 @@ func RbCheckStringType(obj VALUE) VALUE {
 //	VALUE rb_check_symbol(volatile VALUE *namep)
 func RbCheckSymbol(namep *VALUE) VALUE {
 	var cNamep C.VALUE
-	ret := VALUE(C.rb_check_symbol(&cNamep))
+	result := C.protected_rb_check_symbol(&cNamep)
+	checkJump(result.state)
 	*namep = VALUE(cNamep)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbCheckToFloat calls `rb_check_to_float` in C
@@ -1645,7 +1806,9 @@ func RbCheckSymbol(namep *VALUE) VALUE {
 //
 //	VALUE rb_check_to_float(VALUE val)
 func RbCheckToFloat(val VALUE) VALUE {
-	return VALUE(C.rb_check_to_float(C.VALUE(val)))
+	result := C.protected_rb_check_to_float(C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCheckToInt calls `rb_check_to_int` in C
@@ -1654,7 +1817,9 @@ func RbCheckToFloat(val VALUE) VALUE {
 //
 //	VALUE rb_check_to_int(VALUE val)
 func RbCheckToInt(val VALUE) VALUE {
-	return VALUE(C.rb_check_to_int(C.VALUE(val)))
+	result := C.protected_rb_check_to_int(C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCheckToInteger calls `rb_check_to_integer` in C
@@ -1666,7 +1831,9 @@ func RbCheckToInteger(val VALUE, mid string) VALUE {
 	char, clean := string2Char(mid)
 	defer clean()
 
-	return VALUE(C.rb_check_to_integer(C.VALUE(val), char))
+	result := C.protected_rb_check_to_integer(C.VALUE(val), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCheckType calls `rb_check_type` in C
@@ -1675,7 +1842,8 @@ func RbCheckToInteger(val VALUE, mid string) VALUE {
 //
 //	void rb_check_type(VALUE obj, int t)
 func RbCheckType(obj VALUE, t int) {
-	C.rb_check_type(C.VALUE(obj), C.int(t))
+	result := C.protected_rb_check_type(C.VALUE(obj), C.int(t))
+	checkJump(result.state)
 }
 
 // RbCheckTypeddata calls `rb_check_typeddata` in C
@@ -1685,9 +1853,10 @@ func RbCheckType(obj VALUE, t int) {
 //	void *rb_check_typeddata(VALUE obj, const rb_data_type_t *data_type)
 func RbCheckTypeddata(obj VALUE, data_type *RbDataTypeT) unsafe.Pointer {
 	var cDataType C.rb_data_type_t
-	ret := unsafe.Pointer(C.rb_check_typeddata(C.VALUE(obj), &cDataType))
+	result := C.protected_rb_check_typeddata(C.VALUE(obj), &cDataType)
+	checkJump(result.state)
 	*data_type = RbDataTypeT(cDataType)
-	return ret
+	return unsafe.Pointer(result.ret)
 }
 
 // RbClass2Name calls `rb_class2name` in C
@@ -1705,7 +1874,9 @@ func RbClass2Name(klass VALUE) string {
 //
 //	VALUE rb_class_attached_object(VALUE klass)
 func RbClassAttachedObject(klass VALUE) VALUE {
-	return VALUE(C.rb_class_attached_object(C.VALUE(klass)))
+	result := C.protected_rb_class_attached_object(C.VALUE(klass))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbClassGetSuperclass calls `rb_class_get_superclass` in C
@@ -1714,7 +1885,9 @@ func RbClassAttachedObject(klass VALUE) VALUE {
 //
 //	VALUE rb_class_get_superclass(VALUE klass)
 func RbClassGetSuperclass(klass VALUE) VALUE {
-	return VALUE(C.rb_class_get_superclass(C.VALUE(klass)))
+	result := C.protected_rb_class_get_superclass(C.VALUE(klass))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbClassInheritedP calls `rb_class_inherited_p` in C
@@ -1723,7 +1896,9 @@ func RbClassGetSuperclass(klass VALUE) VALUE {
 //
 //	VALUE rb_class_inherited_p(VALUE scion, VALUE ascendant)
 func RbClassInheritedP(scion VALUE, ascendant VALUE) VALUE {
-	return VALUE(C.rb_class_inherited_p(C.VALUE(scion), C.VALUE(ascendant)))
+	result := C.protected_rb_class_inherited_p(C.VALUE(scion), C.VALUE(ascendant))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbClassInstanceMethods calls `rb_class_instance_methods` in C
@@ -1733,9 +1908,10 @@ func RbClassInheritedP(scion VALUE, ascendant VALUE) VALUE {
 //	VALUE rb_class_instance_methods(int argc, const VALUE *argv, VALUE mod)
 func RbClassInstanceMethods(argc int, argv *VALUE, mod VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_class_instance_methods(C.int(argc), &cArgv, C.VALUE(mod)))
+	result := C.protected_rb_class_instance_methods(C.int(argc), &cArgv, C.VALUE(mod))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbClassName calls `rb_class_name` in C
@@ -1744,7 +1920,9 @@ func RbClassInstanceMethods(argc int, argv *VALUE, mod VALUE) VALUE {
 //
 //	VALUE rb_class_name(VALUE obj)
 func RbClassName(obj VALUE) VALUE {
-	return VALUE(C.rb_class_name(C.VALUE(obj)))
+	result := C.protected_rb_class_name(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbClassNew calls `rb_class_new` in C
@@ -1753,7 +1931,9 @@ func RbClassName(obj VALUE) VALUE {
 //
 //	VALUE rb_class_new(VALUE super)
 func RbClassNew(super VALUE) VALUE {
-	return VALUE(C.rb_class_new(C.VALUE(super)))
+	result := C.protected_rb_class_new(C.VALUE(super))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbClassNewInstance calls `rb_class_new_instance` in C
@@ -1763,9 +1943,10 @@ func RbClassNew(super VALUE) VALUE {
 //	VALUE rb_class_new_instance(int argc, const VALUE *argv, VALUE klass)
 func RbClassNewInstance(argc int, argv *VALUE, klass VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_class_new_instance(C.int(argc), &cArgv, C.VALUE(klass)))
+	result := C.protected_rb_class_new_instance(C.int(argc), &cArgv, C.VALUE(klass))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbClassNewInstanceKw calls `rb_class_new_instance_kw` in C
@@ -1775,9 +1956,10 @@ func RbClassNewInstance(argc int, argv *VALUE, klass VALUE) VALUE {
 //	VALUE rb_class_new_instance_kw(int argc, const VALUE *argv, VALUE klass, int kw_splat)
 func RbClassNewInstanceKw(argc int, argv *VALUE, klass VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_class_new_instance_kw(C.int(argc), &cArgv, C.VALUE(klass), C.int(kw_splat)))
+	result := C.protected_rb_class_new_instance_kw(C.int(argc), &cArgv, C.VALUE(klass), C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbClassNewInstancePassKw calls `rb_class_new_instance_pass_kw` in C
@@ -1787,9 +1969,10 @@ func RbClassNewInstanceKw(argc int, argv *VALUE, klass VALUE, kw_splat int) VALU
 //	VALUE rb_class_new_instance_pass_kw(int argc, const VALUE *argv, VALUE klass)
 func RbClassNewInstancePassKw(argc int, argv *VALUE, klass VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_class_new_instance_pass_kw(C.int(argc), &cArgv, C.VALUE(klass)))
+	result := C.protected_rb_class_new_instance_pass_kw(C.int(argc), &cArgv, C.VALUE(klass))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbClassOf calls `rb_class_of` in C
@@ -1807,7 +1990,9 @@ func RbClassOf(obj VALUE) VALUE {
 //
 //	VALUE rb_class_path(VALUE mod)
 func RbClassPath(mod VALUE) VALUE {
-	return VALUE(C.rb_class_path(C.VALUE(mod)))
+	result := C.protected_rb_class_path(C.VALUE(mod))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbClassPathCached calls `rb_class_path_cached` in C
@@ -1826,9 +2011,10 @@ func RbClassPathCached(mod VALUE) VALUE {
 //	VALUE rb_class_private_instance_methods(int argc, const VALUE *argv, VALUE mod)
 func RbClassPrivateInstanceMethods(argc int, argv *VALUE, mod VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_class_private_instance_methods(C.int(argc), &cArgv, C.VALUE(mod)))
+	result := C.protected_rb_class_private_instance_methods(C.int(argc), &cArgv, C.VALUE(mod))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbClassProtectedInstanceMethods calls `rb_class_protected_instance_methods` in C
@@ -1838,9 +2024,10 @@ func RbClassPrivateInstanceMethods(argc int, argv *VALUE, mod VALUE) VALUE {
 //	VALUE rb_class_protected_instance_methods(int argc, const VALUE *argv, VALUE mod)
 func RbClassProtectedInstanceMethods(argc int, argv *VALUE, mod VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_class_protected_instance_methods(C.int(argc), &cArgv, C.VALUE(mod)))
+	result := C.protected_rb_class_protected_instance_methods(C.int(argc), &cArgv, C.VALUE(mod))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbClassPublicInstanceMethods calls `rb_class_public_instance_methods` in C
@@ -1850,9 +2037,10 @@ func RbClassProtectedInstanceMethods(argc int, argv *VALUE, mod VALUE) VALUE {
 //	VALUE rb_class_public_instance_methods(int argc, const VALUE *argv, VALUE mod)
 func RbClassPublicInstanceMethods(argc int, argv *VALUE, mod VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_class_public_instance_methods(C.int(argc), &cArgv, C.VALUE(mod)))
+	result := C.protected_rb_class_public_instance_methods(C.int(argc), &cArgv, C.VALUE(mod))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbClassReal calls `rb_class_real` in C
@@ -1870,7 +2058,9 @@ func RbClassReal(klass VALUE) VALUE {
 //
 //	VALUE rb_class_subclasses(VALUE klass)
 func RbClassSubclasses(klass VALUE) VALUE {
-	return VALUE(C.rb_class_subclasses(C.VALUE(klass)))
+	result := C.protected_rb_class_subclasses(C.VALUE(klass))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbClassSuperclass calls `rb_class_superclass` in C
@@ -1879,7 +2069,9 @@ func RbClassSubclasses(klass VALUE) VALUE {
 //
 //	VALUE rb_class_superclass(VALUE klass)
 func RbClassSuperclass(klass VALUE) VALUE {
-	return VALUE(C.rb_class_superclass(C.VALUE(klass)))
+	result := C.protected_rb_class_superclass(C.VALUE(klass))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbClearConstantCacheForId calls `rb_clear_constant_cache_for_id` in C
@@ -1954,7 +2146,8 @@ func RbCloseBeforeExec(lowfd int, maxhint int, noclose_fds VALUE) {
 //
 //	void rb_cmperr(VALUE a, VALUE b)
 func RbCmperr(a VALUE, b VALUE) {
-	C.rb_cmperr(C.VALUE(a), C.VALUE(b))
+	result := C.protected_rb_cmperr(C.VALUE(a), C.VALUE(b))
+	checkJump(result.state)
 }
 
 // RbCmpint calls `rb_cmpint` in C
@@ -1963,7 +2156,9 @@ func RbCmperr(a VALUE, b VALUE) {
 //
 //	int rb_cmpint(VALUE val, VALUE a, VALUE b)
 func RbCmpint(val VALUE, a VALUE, b VALUE) int {
-	return int(C.rb_cmpint(C.VALUE(val), C.VALUE(a), C.VALUE(b)))
+	result := C.protected_rb_cmpint(C.VALUE(val), C.VALUE(a), C.VALUE(b))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbComplexAbs calls `rb_complex_abs` in C
@@ -1972,7 +2167,9 @@ func RbCmpint(val VALUE, a VALUE, b VALUE) int {
 //
 //	VALUE rb_complex_abs(VALUE z)
 func RbComplexAbs(z VALUE) VALUE {
-	return VALUE(C.rb_complex_abs(C.VALUE(z)))
+	result := C.protected_rb_complex_abs(C.VALUE(z))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexArg calls `rb_complex_arg` in C
@@ -1981,7 +2178,9 @@ func RbComplexAbs(z VALUE) VALUE {
 //
 //	VALUE rb_complex_arg(VALUE z)
 func RbComplexArg(z VALUE) VALUE {
-	return VALUE(C.rb_complex_arg(C.VALUE(z)))
+	result := C.protected_rb_complex_arg(C.VALUE(z))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexConjugate calls `rb_complex_conjugate` in C
@@ -1990,7 +2189,9 @@ func RbComplexArg(z VALUE) VALUE {
 //
 //	VALUE rb_complex_conjugate(VALUE z)
 func RbComplexConjugate(z VALUE) VALUE {
-	return VALUE(C.rb_complex_conjugate(C.VALUE(z)))
+	result := C.protected_rb_complex_conjugate(C.VALUE(z))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexDiv calls `rb_complex_div` in C
@@ -1999,7 +2200,9 @@ func RbComplexConjugate(z VALUE) VALUE {
 //
 //	VALUE rb_complex_div(VALUE x, VALUE y)
 func RbComplexDiv(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_complex_div(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_complex_div(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexImag calls `rb_complex_imag` in C
@@ -2008,7 +2211,9 @@ func RbComplexDiv(x VALUE, y VALUE) VALUE {
 //
 //	VALUE rb_complex_imag(VALUE z)
 func RbComplexImag(z VALUE) VALUE {
-	return VALUE(C.rb_complex_imag(C.VALUE(z)))
+	result := C.protected_rb_complex_imag(C.VALUE(z))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexMinus calls `rb_complex_minus` in C
@@ -2017,7 +2222,9 @@ func RbComplexImag(z VALUE) VALUE {
 //
 //	VALUE rb_complex_minus(VALUE x, VALUE y)
 func RbComplexMinus(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_complex_minus(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_complex_minus(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexMul calls `rb_complex_mul` in C
@@ -2026,7 +2233,9 @@ func RbComplexMinus(x VALUE, y VALUE) VALUE {
 //
 //	VALUE rb_complex_mul(VALUE x, VALUE y)
 func RbComplexMul(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_complex_mul(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_complex_mul(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexNew calls `rb_complex_new` in C
@@ -2035,7 +2244,9 @@ func RbComplexMul(x VALUE, y VALUE) VALUE {
 //
 //	VALUE rb_complex_new(VALUE real, VALUE imag)
 func RbComplexNew(real VALUE, imag VALUE) VALUE {
-	return VALUE(C.rb_complex_new(C.VALUE(real), C.VALUE(imag)))
+	result := C.protected_rb_complex_new(C.VALUE(real), C.VALUE(imag))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexNewPolar calls `rb_complex_new_polar` in C
@@ -2044,7 +2255,9 @@ func RbComplexNew(real VALUE, imag VALUE) VALUE {
 //
 //	VALUE rb_complex_new_polar(VALUE abs, VALUE arg)
 func RbComplexNewPolar(abs VALUE, arg VALUE) VALUE {
-	return VALUE(C.rb_complex_new_polar(C.VALUE(abs), C.VALUE(arg)))
+	result := C.protected_rb_complex_new_polar(C.VALUE(abs), C.VALUE(arg))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexPlus calls `rb_complex_plus` in C
@@ -2053,7 +2266,9 @@ func RbComplexNewPolar(abs VALUE, arg VALUE) VALUE {
 //
 //	VALUE rb_complex_plus(VALUE x, VALUE y)
 func RbComplexPlus(x VALUE, y VALUE) VALUE {
-	return VALUE(C.rb_complex_plus(C.VALUE(x), C.VALUE(y)))
+	result := C.protected_rb_complex_plus(C.VALUE(x), C.VALUE(y))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexPow calls `rb_complex_pow` in C
@@ -2062,7 +2277,9 @@ func RbComplexPlus(x VALUE, y VALUE) VALUE {
 //
 //	VALUE rb_complex_pow(VALUE base, VALUE exp)
 func RbComplexPow(base VALUE, exp VALUE) VALUE {
-	return VALUE(C.rb_complex_pow(C.VALUE(base), C.VALUE(exp)))
+	result := C.protected_rb_complex_pow(C.VALUE(base), C.VALUE(exp))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexRaw calls `rb_complex_raw` in C
@@ -2071,7 +2288,9 @@ func RbComplexPow(base VALUE, exp VALUE) VALUE {
 //
 //	VALUE rb_complex_raw(VALUE real, VALUE imag)
 func RbComplexRaw(real VALUE, imag VALUE) VALUE {
-	return VALUE(C.rb_complex_raw(C.VALUE(real), C.VALUE(imag)))
+	result := C.protected_rb_complex_raw(C.VALUE(real), C.VALUE(imag))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexReal calls `rb_complex_real` in C
@@ -2080,7 +2299,9 @@ func RbComplexRaw(real VALUE, imag VALUE) VALUE {
 //
 //	VALUE rb_complex_real(VALUE z)
 func RbComplexReal(z VALUE) VALUE {
-	return VALUE(C.rb_complex_real(C.VALUE(z)))
+	result := C.protected_rb_complex_real(C.VALUE(z))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbComplexUminus calls `rb_complex_uminus` in C
@@ -2089,7 +2310,9 @@ func RbComplexReal(z VALUE) VALUE {
 //
 //	VALUE rb_complex_uminus(VALUE z)
 func RbComplexUminus(z VALUE) VALUE {
-	return VALUE(C.rb_complex_uminus(C.VALUE(z)))
+	result := C.protected_rb_complex_uminus(C.VALUE(z))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbConstDefined calls `rb_const_defined` in C
@@ -2098,7 +2321,9 @@ func RbComplexUminus(z VALUE) VALUE {
 //
 //	int rb_const_defined(VALUE space, ID name)
 func RbConstDefined(space VALUE, name ID) int {
-	return int(C.rb_const_defined(C.VALUE(space), C.ID(name)))
+	result := C.protected_rb_const_defined(C.VALUE(space), C.ID(name))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbConstDefinedAt calls `rb_const_defined_at` in C
@@ -2107,7 +2332,9 @@ func RbConstDefined(space VALUE, name ID) int {
 //
 //	int rb_const_defined_at(VALUE space, ID name)
 func RbConstDefinedAt(space VALUE, name ID) int {
-	return int(C.rb_const_defined_at(C.VALUE(space), C.ID(name)))
+	result := C.protected_rb_const_defined_at(C.VALUE(space), C.ID(name))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbConstDefinedFrom calls `rb_const_defined_from` in C
@@ -2125,7 +2352,9 @@ func RbConstDefinedFrom(space VALUE, name ID) int {
 //
 //	VALUE rb_const_get(VALUE space, ID name)
 func RbConstGet(space VALUE, name ID) VALUE {
-	return VALUE(C.rb_const_get(C.VALUE(space), C.ID(name)))
+	result := C.protected_rb_const_get(C.VALUE(space), C.ID(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbConstGetAt calls `rb_const_get_at` in C
@@ -2134,7 +2363,9 @@ func RbConstGet(space VALUE, name ID) VALUE {
 //
 //	VALUE rb_const_get_at(VALUE space, ID name)
 func RbConstGetAt(space VALUE, name ID) VALUE {
-	return VALUE(C.rb_const_get_at(C.VALUE(space), C.ID(name)))
+	result := C.protected_rb_const_get_at(C.VALUE(space), C.ID(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbConstGetFrom calls `rb_const_get_from` in C
@@ -2143,7 +2374,9 @@ func RbConstGetAt(space VALUE, name ID) VALUE {
 //
 //	VALUE rb_const_get_from(VALUE space, ID name)
 func RbConstGetFrom(space VALUE, name ID) VALUE {
-	return VALUE(C.rb_const_get_from(C.VALUE(space), C.ID(name)))
+	result := C.protected_rb_const_get_from(C.VALUE(space), C.ID(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbConstList calls `rb_const_list` in C
@@ -2161,7 +2394,9 @@ func RbConstList(arg1 unsafe.Pointer) VALUE {
 //
 //	VALUE rb_const_remove(VALUE space, ID name)
 func RbConstRemove(space VALUE, name ID) VALUE {
-	return VALUE(C.rb_const_remove(C.VALUE(space), C.ID(name)))
+	result := C.protected_rb_const_remove(C.VALUE(space), C.ID(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbConstSet calls `rb_const_set` in C
@@ -2170,7 +2405,8 @@ func RbConstRemove(space VALUE, name ID) VALUE {
 //
 //	void rb_const_set(VALUE space, ID name, VALUE val)
 func RbConstSet(space VALUE, name ID, val VALUE) {
-	C.rb_const_set(C.VALUE(space), C.ID(name), C.VALUE(val))
+	result := C.protected_rb_const_set(C.VALUE(space), C.ID(name), C.VALUE(val))
+	checkJump(result.state)
 }
 
 // RbConvertType calls `rb_convert_type` in C
@@ -2185,7 +2421,9 @@ func RbConvertType(val VALUE, t int, name string, mid string) VALUE {
 	charMid, cleanCharmid := string2Char(mid)
 	defer cleanCharmid()
 
-	return VALUE(C.rb_convert_type(C.VALUE(val), C.int(t), charName, charMid))
+	result := C.protected_rb_convert_type(C.VALUE(val), C.int(t), charName, charMid)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCopyGenericIvar calls `rb_copy_generic_ivar` in C
@@ -2206,7 +2444,9 @@ func RbCstr2Inum(str string, base int) VALUE {
 	char, clean := string2Char(str)
 	defer clean()
 
-	return VALUE(C.rb_cstr2inum(char, C.int(base)))
+	result := C.protected_rb_cstr2inum(char, C.int(base))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCstrToDbl calls `rb_cstr_to_dbl` in C
@@ -2230,7 +2470,9 @@ func RbCstrToInum(str string, base int, badcheck int) VALUE {
 	char, clean := string2Char(str)
 	defer clean()
 
-	return VALUE(C.rb_cstr_to_inum(char, C.int(base), C.int(badcheck)))
+	result := C.protected_rb_cstr_to_inum(char, C.int(base), C.int(badcheck))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCurrentReceiver calls `rb_current_receiver` in C
@@ -2251,7 +2493,9 @@ func RbCvGet(klass VALUE, name string) VALUE {
 	char, clean := string2Char(name)
 	defer clean()
 
-	return VALUE(C.rb_cv_get(C.VALUE(klass), char))
+	result := C.protected_rb_cv_get(C.VALUE(klass), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCvSet calls `rb_cv_set` in C
@@ -2263,7 +2507,8 @@ func RbCvSet(klass VALUE, name string, val VALUE) {
 	char, clean := string2Char(name)
 	defer clean()
 
-	C.rb_cv_set(C.VALUE(klass), char, C.VALUE(val))
+	result := C.protected_rb_cv_set(C.VALUE(klass), char, C.VALUE(val))
+	checkJump(result.state)
 }
 
 // RbCvarDefined calls `rb_cvar_defined` in C
@@ -2272,7 +2517,9 @@ func RbCvSet(klass VALUE, name string, val VALUE) {
 //
 //	VALUE rb_cvar_defined(VALUE klass, ID name)
 func RbCvarDefined(klass VALUE, name ID) VALUE {
-	return VALUE(C.rb_cvar_defined(C.VALUE(klass), C.ID(name)))
+	result := C.protected_rb_cvar_defined(C.VALUE(klass), C.ID(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCvarFind calls `rb_cvar_find` in C
@@ -2282,9 +2529,10 @@ func RbCvarDefined(klass VALUE, name ID) VALUE {
 //	VALUE rb_cvar_find(VALUE klass, ID name, VALUE *front)
 func RbCvarFind(klass VALUE, name ID, front *VALUE) VALUE {
 	var cFront C.VALUE
-	ret := VALUE(C.rb_cvar_find(C.VALUE(klass), C.ID(name), &cFront))
+	result := C.protected_rb_cvar_find(C.VALUE(klass), C.ID(name), &cFront)
+	checkJump(result.state)
 	*front = VALUE(cFront)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbCvarGet calls `rb_cvar_get` in C
@@ -2293,7 +2541,9 @@ func RbCvarFind(klass VALUE, name ID, front *VALUE) VALUE {
 //
 //	VALUE rb_cvar_get(VALUE klass, ID name)
 func RbCvarGet(klass VALUE, name ID) VALUE {
-	return VALUE(C.rb_cvar_get(C.VALUE(klass), C.ID(name)))
+	result := C.protected_rb_cvar_get(C.VALUE(klass), C.ID(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbCvarSet calls `rb_cvar_set` in C
@@ -2302,7 +2552,8 @@ func RbCvarGet(klass VALUE, name ID) VALUE {
 //
 //	void rb_cvar_set(VALUE klass, ID name, VALUE val)
 func RbCvarSet(klass VALUE, name ID, val VALUE) {
-	C.rb_cvar_set(C.VALUE(klass), C.ID(name), C.VALUE(val))
+	result := C.protected_rb_cvar_set(C.VALUE(klass), C.ID(name), C.VALUE(val))
+	checkJump(result.state)
 }
 
 // RbDataObjectGet calls `rb_data_object_get` in C
@@ -2392,7 +2643,9 @@ func RbDblCmp(lhs Double, rhs Double) VALUE {
 //
 //	VALUE rb_dbl_complex_new(double real, double imag)
 func RbDblComplexNew(real Double, imag Double) VALUE {
-	return VALUE(C.rb_dbl_complex_new(C.double(real), C.double(imag)))
+	result := C.protected_rb_dbl_complex_new(C.double(real), C.double(imag))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDebugRstringNullPtr calls `rb_debug_rstring_null_ptr` in C
@@ -2419,7 +2672,8 @@ func RbDefineAlias(klass VALUE, dst string, src string) {
 	charSrc, cleanCharsrc := string2Char(src)
 	defer cleanCharsrc()
 
-	C.rb_define_alias(C.VALUE(klass), charDst, charSrc)
+	result := C.protected_rb_define_alias(C.VALUE(klass), charDst, charSrc)
+	checkJump(result.state)
 }
 
 // RbDefineAllocFunc calls `rb_define_alloc_func` in C
@@ -2428,7 +2682,7 @@ func RbDefineAlias(klass VALUE, dst string, src string) {
 //
 //	void rb_define_alloc_func(VALUE klass, rb_alloc_func_t func)
 func RbDefineAllocFunc(klass VALUE, fun unsafe.Pointer) {
-	C.rb_define_alloc_func(C.VALUE(klass), C.rb_alloc_func_t(fun))
+	C.rb_define_alloc_func(C.VALUE(klass), C.rb_alloc_func_t(toCMethodPointer(fun, 0)))
 }
 
 // RbDefineAttr calls `rb_define_attr` in C
@@ -2440,7 +2694,8 @@ func RbDefineAttr(klass VALUE, name string, read int, write int) {
 	char, clean := string2Char(name)
 	defer clean()
 
-	C.rb_define_attr(C.VALUE(klass), char, C.int(read), C.int(write))
+	result := C.protected_rb_define_attr(C.VALUE(klass), char, C.int(read), C.int(write))
+	checkJump(result.state)
 }
 
 // RbDefineClass calls `rb_define_class` in C
@@ -2452,7 +2707,9 @@ func RbDefineClass(name string, super VALUE) VALUE {
 	char, clean := string2Char(name)
 	defer clean()
 
-	return VALUE(C.rb_define_class(char, C.VALUE(super)))
+	result := C.protected_rb_define_class(char, C.VALUE(super))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDefineClassId calls `rb_define_class_id` in C
@@ -2461,7 +2718,9 @@ func RbDefineClass(name string, super VALUE) VALUE {
 //
 //	VALUE rb_define_class_id(ID id, VALUE super)
 func RbDefineClassId(id ID, super VALUE) VALUE {
-	return VALUE(C.rb_define_class_id(C.ID(id), C.VALUE(super)))
+	result := C.protected_rb_define_class_id(C.ID(id), C.VALUE(super))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDefineClassIdUnder calls `rb_define_class_id_under` in C
@@ -2470,7 +2729,9 @@ func RbDefineClassId(id ID, super VALUE) VALUE {
 //
 //	VALUE rb_define_class_id_under(VALUE outer, ID id, VALUE super)
 func RbDefineClassIdUnder(outer VALUE, id ID, super VALUE) VALUE {
-	return VALUE(C.rb_define_class_id_under(C.VALUE(outer), C.ID(id), C.VALUE(super)))
+	result := C.protected_rb_define_class_id_under(C.VALUE(outer), C.ID(id), C.VALUE(super))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDefineClassUnder calls `rb_define_class_under` in C
@@ -2482,7 +2743,9 @@ func RbDefineClassUnder(outer VALUE, name string, super VALUE) VALUE {
 	char, clean := string2Char(name)
 	defer clean()
 
-	return VALUE(C.rb_define_class_under(C.VALUE(outer), char, C.VALUE(super)))
+	result := C.protected_rb_define_class_under(C.VALUE(outer), char, C.VALUE(super))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDefineClassVariable calls `rb_define_class_variable` in C
@@ -2494,7 +2757,8 @@ func RbDefineClassVariable(arg1 VALUE, arg2 string, arg3 VALUE) {
 	char, clean := string2Char(arg2)
 	defer clean()
 
-	C.rb_define_class_variable(C.VALUE(arg1), char, C.VALUE(arg3))
+	result := C.protected_rb_define_class_variable(C.VALUE(arg1), char, C.VALUE(arg3))
+	checkJump(result.state)
 }
 
 // RbDefineConst calls `rb_define_const` in C
@@ -2506,7 +2770,8 @@ func RbDefineConst(klass VALUE, name string, val VALUE) {
 	char, clean := string2Char(name)
 	defer clean()
 
-	C.rb_define_const(C.VALUE(klass), char, C.VALUE(val))
+	result := C.protected_rb_define_const(C.VALUE(klass), char, C.VALUE(val))
+	checkJump(result.state)
 }
 
 // RbDefineFinalizer calls `rb_define_finalizer` in C
@@ -2515,7 +2780,9 @@ func RbDefineConst(klass VALUE, name string, val VALUE) {
 //
 //	VALUE rb_define_finalizer(VALUE obj, VALUE block)
 func RbDefineFinalizer(obj VALUE, block VALUE) VALUE {
-	return VALUE(C.rb_define_finalizer(C.VALUE(obj), C.VALUE(block)))
+	result := C.protected_rb_define_finalizer(C.VALUE(obj), C.VALUE(block))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDefineGlobalConst calls `rb_define_global_const` in C
@@ -2527,7 +2794,8 @@ func RbDefineGlobalConst(name string, val VALUE) {
 	char, clean := string2Char(name)
 	defer clean()
 
-	C.rb_define_global_const(char, C.VALUE(val))
+	result := C.protected_rb_define_global_const(char, C.VALUE(val))
+	checkJump(result.state)
 }
 
 // RbDefineGlobalFunction calls `rb_define_global_function` in C
@@ -2539,7 +2807,7 @@ func RbDefineGlobalFunction(mid string, arg2 unsafe.Pointer, arity int) {
 	char, clean := string2Char(mid)
 	defer clean()
 
-	C.rb_define_global_function(char, toCFunctionPointer(arg2), C.int(arity))
+	C.rb_define_global_function(char, toCMethodPointer(arg2, arity), C.int(arity))
 }
 
 // RbDefineHookedVariable calls `rb_define_hooked_variable` in C
@@ -2569,7 +2837,7 @@ func RbDefineMethod(klass VALUE, mid string, arg3 unsafe.Pointer, arity int) {
 	char, clean := string2Char(mid)
 	defer clean()
 
-	C.rb_define_method(C.VALUE(klass), char, toCFunctionPointer(arg3), C.int(arity))
+	C.rb_define_method(C.VALUE(klass), char, toCMethodPointer(arg3, arity), C.int(arity))
 }
 
 // RbDefineMethodId calls `rb_define_method_id` in C
@@ -2578,7 +2846,7 @@ func RbDefineMethod(klass VALUE, mid string, arg3 unsafe.Pointer, arity int) {
 //
 //	void rb_define_method_id(VALUE klass, ID mid, VALUE (*func)(), int arity)
 func RbDefineMethodId(klass VALUE, mid ID, arg3 unsafe.Pointer, arity int) {
-	C.rb_define_method_id(C.VALUE(klass), C.ID(mid), toCFunctionPointer(arg3), C.int(arity))
+	C.rb_define_method_id(C.VALUE(klass), C.ID(mid), toCMethodPointer(arg3, arity), C.int(arity))
 }
 
 // RbDefineModule calls `rb_define_module` in C
@@ -2590,7 +2858,9 @@ func RbDefineModule(name string) VALUE {
 	char, clean := string2Char(name)
 	defer clean()
 
-	return VALUE(C.rb_define_module(char))
+	result := C.protected_rb_define_module(char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDefineModuleFunction calls `rb_define_module_function` in C
@@ -2602,7 +2872,7 @@ func RbDefineModuleFunction(klass VALUE, mid string, arg3 unsafe.Pointer, arity 
 	char, clean := string2Char(mid)
 	defer clean()
 
-	C.rb_define_module_function(C.VALUE(klass), char, toCFunctionPointer(arg3), C.int(arity))
+	C.rb_define_module_function(C.VALUE(klass), char, toCMethodPointer(arg3, arity), C.int(arity))
 }
 
 // RbDefineModuleId calls `rb_define_module_id` in C
@@ -2611,7 +2881,9 @@ func RbDefineModuleFunction(klass VALUE, mid string, arg3 unsafe.Pointer, arity 
 //
 //	VALUE rb_define_module_id(ID id)
 func RbDefineModuleId(id ID) VALUE {
-	return VALUE(C.rb_define_module_id(C.ID(id)))
+	result := C.protected_rb_define_module_id(C.ID(id))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDefineModuleIdUnder calls `rb_define_module_id_under` in C
@@ -2620,7 +2892,9 @@ func RbDefineModuleId(id ID) VALUE {
 //
 //	VALUE rb_define_module_id_under(VALUE outer, ID id)
 func RbDefineModuleIdUnder(outer VALUE, id ID) VALUE {
-	return VALUE(C.rb_define_module_id_under(C.VALUE(outer), C.ID(id)))
+	result := C.protected_rb_define_module_id_under(C.VALUE(outer), C.ID(id))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDefineModuleUnder calls `rb_define_module_under` in C
@@ -2632,7 +2906,9 @@ func RbDefineModuleUnder(outer VALUE, name string) VALUE {
 	char, clean := string2Char(name)
 	defer clean()
 
-	return VALUE(C.rb_define_module_under(C.VALUE(outer), char))
+	result := C.protected_rb_define_module_under(C.VALUE(outer), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDefinePrivateMethod calls `rb_define_private_method` in C
@@ -2644,7 +2920,7 @@ func RbDefinePrivateMethod(klass VALUE, mid string, arg3 unsafe.Pointer, arity i
 	char, clean := string2Char(mid)
 	defer clean()
 
-	C.rb_define_private_method(C.VALUE(klass), char, toCFunctionPointer(arg3), C.int(arity))
+	C.rb_define_private_method(C.VALUE(klass), char, toCMethodPointer(arg3, arity), C.int(arity))
 }
 
 // RbDefineProtectedMethod calls `rb_define_protected_method` in C
@@ -2656,7 +2932,7 @@ func RbDefineProtectedMethod(klass VALUE, mid string, arg3 unsafe.Pointer, arity
 	char, clean := string2Char(mid)
 	defer clean()
 
-	C.rb_define_protected_method(C.VALUE(klass), char, toCFunctionPointer(arg3), C.int(arity))
+	C.rb_define_protected_method(C.VALUE(klass), char, toCMethodPointer(arg3, arity), C.int(arity))
 }
 
 // RbDefineReadonlyVariable calls `rb_define_readonly_variable` in C
@@ -2682,7 +2958,7 @@ func RbDefineSingletonMethod(obj VALUE, mid string, arg3 unsafe.Pointer, arity i
 	char, clean := string2Char(mid)
 	defer clean()
 
-	C.rb_define_singleton_method(C.VALUE(obj), char, toCFunctionPointer(arg3), C.int(arity))
+	C.rb_define_singleton_method(C.VALUE(obj), char, toCMethodPointer(arg3, arity), C.int(arity))
 }
 
 // RbDefineVariable calls `rb_define_variable` in C
@@ -2722,7 +2998,8 @@ func RbDeprecateConstant(mod VALUE, name string) {
 	char, clean := string2Char(name)
 	defer clean()
 
-	C.rb_deprecate_constant(C.VALUE(mod), char)
+	result := C.protected_rb_deprecate_constant(C.VALUE(mod), char)
+	checkJump(result.state)
 }
 
 // RbDetachProcess calls `rb_detach_process` in C
@@ -2740,7 +3017,9 @@ func RbDetachProcess(pid PidT) VALUE {
 //
 //	VALUE rb_dir_getwd(void)
 func RbDirGetwd() VALUE {
-	return VALUE(C.rb_dir_getwd())
+	result := C.protected_rb_dir_getwd()
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbDuringGc calls `rb_during_gc` in C
@@ -2758,7 +3037,9 @@ func RbDuringGc() int {
 //
 //	VALUE rb_each(VALUE obj)
 func RbEach(obj VALUE) VALUE {
-	return VALUE(C.rb_each(C.VALUE(obj)))
+	result := C.protected_rb_each(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbEnsure calls `rb_ensure` in C
@@ -2767,7 +3048,9 @@ func RbEach(obj VALUE) VALUE {
 //
 //	VALUE rb_ensure(VALUE (*b_proc)(VALUE), VALUE data1, VALUE (*e_proc)(VALUE), VALUE data2)
 func RbEnsure(arg1 unsafe.Pointer, data1 VALUE, arg3 unsafe.Pointer, data2 VALUE) VALUE {
-	return VALUE(C.rb_ensure(toCFunctionPointer(arg1), C.VALUE(data1), toCFunctionPointer(arg3), C.VALUE(data2)))
+	result := C.protected_rb_ensure(toCCallbackPointer(arg1, 0), C.VALUE(data1), toCCallbackPointer(arg3, 0), C.VALUE(data2))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbEnumValuesPack calls `rb_enum_values_pack` in C
@@ -2777,9 +3060,10 @@ func RbEnsure(arg1 unsafe.Pointer, data1 VALUE, arg3 unsafe.Pointer, data2 VALUE
 //	VALUE rb_enum_values_pack(int argc, const VALUE *argv)
 func RbEnumValuesPack(argc int, argv *VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_enum_values_pack(C.int(argc), &cArgv))
+	result := C.protected_rb_enum_values_pack(C.int(argc), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbEnumeratorize calls `rb_enumeratorize` in C
@@ -2789,9 +3073,10 @@ func RbEnumValuesPack(argc int, argv *VALUE) VALUE {
 //	VALUE rb_enumeratorize(VALUE recv, VALUE meth, int argc, const VALUE *argv)
 func RbEnumeratorize(recv VALUE, meth VALUE, argc int, argv *VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_enumeratorize(C.VALUE(recv), C.VALUE(meth), C.int(argc), &cArgv))
+	result := C.protected_rb_enumeratorize(C.VALUE(recv), C.VALUE(meth), C.int(argc), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbEnumeratorizeWithSize calls `rb_enumeratorize_with_size` in C
@@ -2802,10 +3087,11 @@ func RbEnumeratorize(recv VALUE, meth VALUE, argc int, argv *VALUE) VALUE {
 func RbEnumeratorizeWithSize(recv VALUE, meth VALUE, argc int, argv *VALUE, fun *RbEnumeratorSizeFunc) VALUE {
 	var cArgv C.VALUE
 	var cFun C.rb_enumerator_size_func
-	ret := VALUE(C.rb_enumeratorize_with_size(C.VALUE(recv), C.VALUE(meth), C.int(argc), &cArgv, &cFun))
+	result := C.protected_rb_enumeratorize_with_size(C.VALUE(recv), C.VALUE(meth), C.int(argc), &cArgv, &cFun)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
 	*fun = RbEnumeratorSizeFunc(cFun)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbEnumeratorizeWithSizeKw calls `rb_enumeratorize_with_size_kw` in C
@@ -2816,10 +3102,11 @@ func RbEnumeratorizeWithSize(recv VALUE, meth VALUE, argc int, argv *VALUE, fun 
 func RbEnumeratorizeWithSizeKw(recv VALUE, meth VALUE, argc int, argv *VALUE, fun *RbEnumeratorSizeFunc, kw_splat int) VALUE {
 	var cArgv C.VALUE
 	var cFun C.rb_enumerator_size_func
-	ret := VALUE(C.rb_enumeratorize_with_size_kw(C.VALUE(recv), C.VALUE(meth), C.int(argc), &cArgv, &cFun, C.int(kw_splat)))
+	result := C.protected_rb_enumeratorize_with_size_kw(C.VALUE(recv), C.VALUE(meth), C.int(argc), &cArgv, &cFun, C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
 	*fun = RbEnumeratorSizeFunc(cFun)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbEnvClear calls `rb_env_clear` in C
@@ -2837,7 +3124,9 @@ func RbEnvClear() VALUE {
 //
 //	int rb_eql(VALUE lhs, VALUE rhs)
 func RbEql(lhs VALUE, rhs VALUE) int {
-	return int(C.rb_eql(C.VALUE(lhs), C.VALUE(rhs)))
+	result := C.protected_rb_eql(C.VALUE(lhs), C.VALUE(rhs))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbEqual calls `rb_equal` in C
@@ -2846,7 +3135,9 @@ func RbEql(lhs VALUE, rhs VALUE) int {
 //
 //	VALUE rb_equal(VALUE lhs, VALUE rhs)
 func RbEqual(lhs VALUE, rhs VALUE) VALUE {
-	return VALUE(C.rb_equal(C.VALUE(lhs), C.VALUE(rhs)))
+	result := C.protected_rb_equal(C.VALUE(lhs), C.VALUE(rhs))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbErrinfo calls `rb_errinfo` in C
@@ -2891,7 +3182,8 @@ func RbErrnoSet(err int) {
 //
 //	void rb_error_arity(int argc, int min, int max)
 func RbErrorArity(argc int, min int, max int) {
-	C.rb_error_arity(C.int(argc), C.int(min), C.int(max))
+	result := C.protected_rb_error_arity(C.int(argc), C.int(min), C.int(max))
+	checkJump(result.state)
 }
 
 // RbErrorFrozen calls `rb_error_frozen` in C
@@ -2903,7 +3195,8 @@ func RbErrorFrozen(what string) {
 	char, clean := string2Char(what)
 	defer clean()
 
-	C.rb_error_frozen(char)
+	result := C.protected_rb_error_frozen(char)
+	checkJump(result.state)
 }
 
 // RbErrorFrozenObject calls `rb_error_frozen_object` in C
@@ -2912,7 +3205,8 @@ func RbErrorFrozen(what string) {
 //
 //	void rb_error_frozen_object(VALUE what)
 func RbErrorFrozenObject(what VALUE) {
-	C.rb_error_frozen_object(C.VALUE(what))
+	result := C.protected_rb_error_frozen_object(C.VALUE(what))
+	checkJump(result.state)
 }
 
 // RbEvalCmdKw calls `rb_eval_cmd_kw` in C
@@ -2933,7 +3227,9 @@ func RbEvalString(str string) VALUE {
 	char, clean := string2Char(str)
 	defer clean()
 
-	return VALUE(C.rb_eval_string(char))
+	result := C.protected_rb_eval_string(char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbEvalStringProtect calls `rb_eval_string_protect` in C
@@ -2972,7 +3268,8 @@ func RbEvalStringWrap(str string, state *int) VALUE {
 //
 //	void rb_exc_fatal(VALUE exc)
 func RbExcFatal(exc VALUE) {
-	C.rb_exc_fatal(C.VALUE(exc))
+	result := C.protected_rb_exc_fatal(C.VALUE(exc))
+	checkJump(result.state)
 }
 
 // RbExcNew calls `rb_exc_new` in C
@@ -2996,7 +3293,9 @@ func RbExcNewCstr(etype VALUE, str string) VALUE {
 	char, clean := string2Char(str)
 	defer clean()
 
-	return VALUE(C.rb_exc_new_cstr(C.VALUE(etype), char))
+	result := C.protected_rb_exc_new_cstr(C.VALUE(etype), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbExcNewStr calls `rb_exc_new_str` in C
@@ -3005,7 +3304,9 @@ func RbExcNewCstr(etype VALUE, str string) VALUE {
 //
 //	VALUE rb_exc_new_str(VALUE etype, VALUE str)
 func RbExcNewStr(etype VALUE, str VALUE) VALUE {
-	return VALUE(C.rb_exc_new_str(C.VALUE(etype), C.VALUE(str)))
+	result := C.protected_rb_exc_new_str(C.VALUE(etype), C.VALUE(str))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbExcRaise calls `rb_exc_raise` in C
@@ -3014,7 +3315,8 @@ func RbExcNewStr(etype VALUE, str VALUE) VALUE {
 //
 //	void rb_exc_raise(VALUE exc)
 func RbExcRaise(exc VALUE) {
-	C.rb_exc_raise(C.VALUE(exc))
+	result := C.protected_rb_exc_raise(C.VALUE(exc))
+	checkJump(result.state)
 }
 
 // RbExecRecursive calls `rb_exec_recursive` in C
@@ -3059,7 +3361,8 @@ func RbExecRecursivePairedOuter(arg1 unsafe.Pointer, g VALUE, p VALUE, h VALUE) 
 //
 //	void rb_exit(int status)
 func RbExit(status int) {
-	C.rb_exit(C.int(status))
+	result := C.protected_rb_exit(C.int(status))
+	checkJump(result.state)
 }
 
 // RbExtRactorSafe calls `rb_ext_ractor_safe` in C
@@ -3092,7 +3395,8 @@ func RbExtResolveSymbol(feature string, symbol string) unsafe.Pointer {
 //
 //	void rb_extend_object(VALUE obj, VALUE mod)
 func RbExtendObject(obj VALUE, mod VALUE) {
-	C.rb_extend_object(C.VALUE(obj), C.VALUE(mod))
+	result := C.protected_rb_extend_object(C.VALUE(obj), C.VALUE(mod))
+	checkJump(result.state)
 }
 
 // RbExternalStrNew calls `rb_external_str_new` in C
@@ -3407,7 +3711,9 @@ func RbFeatureProvided(feature string, loading **Char) int {
 //
 //	VALUE rb_fiber_alive_p(VALUE fiber)
 func RbFiberAliveP(fiber VALUE) VALUE {
-	return VALUE(C.rb_fiber_alive_p(C.VALUE(fiber)))
+	result := C.protected_rb_fiber_alive_p(C.VALUE(fiber))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbFiberCurrent calls `rb_fiber_current` in C
@@ -3416,7 +3722,9 @@ func RbFiberAliveP(fiber VALUE) VALUE {
 //
 //	VALUE rb_fiber_current(void)
 func RbFiberCurrent() VALUE {
-	return VALUE(C.rb_fiber_current())
+	result := C.protected_rb_fiber_current()
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbFiberNew calls `rb_fiber_new` in C
@@ -3425,7 +3733,9 @@ func RbFiberCurrent() VALUE {
 //
 //	VALUE rb_fiber_new(rb_block_call_func_t func, VALUE callback_obj)
 func RbFiberNew(fun RbBlockCallFuncT, callback_obj VALUE) VALUE {
-	return VALUE(C.rb_fiber_new(C.rb_block_call_func_t(fun), C.VALUE(callback_obj)))
+	result := C.protected_rb_fiber_new(toCBlockPointer(fun), C.VALUE(callback_obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbFiberNewStorage calls `rb_fiber_new_storage` in C
@@ -3434,7 +3744,9 @@ func RbFiberNew(fun RbBlockCallFuncT, callback_obj VALUE) VALUE {
 //
 //	VALUE rb_fiber_new_storage(rb_block_call_func_t func, VALUE callback_obj, VALUE storage)
 func RbFiberNewStorage(fun RbBlockCallFuncT, callback_obj VALUE, storage VALUE) VALUE {
-	return VALUE(C.rb_fiber_new_storage(C.rb_block_call_func_t(fun), C.VALUE(callback_obj), C.VALUE(storage)))
+	result := C.protected_rb_fiber_new_storage(toCBlockPointer(fun), C.VALUE(callback_obj), C.VALUE(storage))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbFiberRaise calls `rb_fiber_raise` in C
@@ -3444,9 +3756,10 @@ func RbFiberNewStorage(fun RbBlockCallFuncT, callback_obj VALUE, storage VALUE) 
 //	VALUE rb_fiber_raise(VALUE fiber, int argc, VALUE *argv)
 func RbFiberRaise(fiber VALUE, argc int, argv *VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_fiber_raise(C.VALUE(fiber), C.int(argc), &cArgv))
+	result := C.protected_rb_fiber_raise(C.VALUE(fiber), C.int(argc), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFiberResume calls `rb_fiber_resume` in C
@@ -3456,9 +3769,10 @@ func RbFiberRaise(fiber VALUE, argc int, argv *VALUE) VALUE {
 //	VALUE rb_fiber_resume(VALUE fiber, int argc, const VALUE *argv)
 func RbFiberResume(fiber VALUE, argc int, argv *VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_fiber_resume(C.VALUE(fiber), C.int(argc), &cArgv))
+	result := C.protected_rb_fiber_resume(C.VALUE(fiber), C.int(argc), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFiberResumeKw calls `rb_fiber_resume_kw` in C
@@ -3468,9 +3782,10 @@ func RbFiberResume(fiber VALUE, argc int, argv *VALUE) VALUE {
 //	VALUE rb_fiber_resume_kw(VALUE fiber, int argc, const VALUE *argv, int kw_splat)
 func RbFiberResumeKw(fiber VALUE, argc int, argv *VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_fiber_resume_kw(C.VALUE(fiber), C.int(argc), &cArgv, C.int(kw_splat)))
+	result := C.protected_rb_fiber_resume_kw(C.VALUE(fiber), C.int(argc), &cArgv, C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFiberTransfer calls `rb_fiber_transfer` in C
@@ -3480,9 +3795,10 @@ func RbFiberResumeKw(fiber VALUE, argc int, argv *VALUE, kw_splat int) VALUE {
 //	VALUE rb_fiber_transfer(VALUE fiber, int argc, const VALUE *argv)
 func RbFiberTransfer(fiber VALUE, argc int, argv *VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_fiber_transfer(C.VALUE(fiber), C.int(argc), &cArgv))
+	result := C.protected_rb_fiber_transfer(C.VALUE(fiber), C.int(argc), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFiberTransferKw calls `rb_fiber_transfer_kw` in C
@@ -3492,9 +3808,10 @@ func RbFiberTransfer(fiber VALUE, argc int, argv *VALUE) VALUE {
 //	VALUE rb_fiber_transfer_kw(VALUE fiber, int argc, const VALUE *argv, int kw_splat)
 func RbFiberTransferKw(fiber VALUE, argc int, argv *VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_fiber_transfer_kw(C.VALUE(fiber), C.int(argc), &cArgv, C.int(kw_splat)))
+	result := C.protected_rb_fiber_transfer_kw(C.VALUE(fiber), C.int(argc), &cArgv, C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFiberYield calls `rb_fiber_yield` in C
@@ -3504,9 +3821,10 @@ func RbFiberTransferKw(fiber VALUE, argc int, argv *VALUE, kw_splat int) VALUE {
 //	VALUE rb_fiber_yield(int argc, const VALUE *argv)
 func RbFiberYield(argc int, argv *VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_fiber_yield(C.int(argc), &cArgv))
+	result := C.protected_rb_fiber_yield(C.int(argc), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFiberYieldKw calls `rb_fiber_yield_kw` in C
@@ -3516,9 +3834,10 @@ func RbFiberYield(argc int, argv *VALUE) VALUE {
 //	VALUE rb_fiber_yield_kw(int argc, const VALUE *argv, int kw_splat)
 func RbFiberYieldKw(argc int, argv *VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_fiber_yield_kw(C.int(argc), &cArgv, C.int(kw_splat)))
+	result := C.protected_rb_fiber_yield_kw(C.int(argc), &cArgv, C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFileAbsolutePath calls `rb_file_absolute_path` in C
@@ -3761,7 +4080,9 @@ func RbFloatValue(num VALUE) Double {
 //
 //	VALUE rb_flt_rationalize(VALUE flt)
 func RbFltRationalize(flt VALUE) VALUE {
-	return VALUE(C.rb_flt_rationalize(C.VALUE(flt)))
+	result := C.protected_rb_flt_rationalize(C.VALUE(flt))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbFltRationalizeWithPrec calls `rb_flt_rationalize_with_prec` in C
@@ -3770,7 +4091,9 @@ func RbFltRationalize(flt VALUE) VALUE {
 //
 //	VALUE rb_flt_rationalize_with_prec(VALUE flt, VALUE prec)
 func RbFltRationalizeWithPrec(flt VALUE, prec VALUE) VALUE {
-	return VALUE(C.rb_flt_rationalize_with_prec(C.VALUE(flt), C.VALUE(prec)))
+	result := C.protected_rb_flt_rationalize_with_prec(C.VALUE(flt), C.VALUE(prec))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbFrameCallee calls `rb_frame_callee` in C
@@ -3841,9 +4164,10 @@ func RbFreezeSingletonClass(klass VALUE) {
 //	VALUE rb_funcall_passing_block(VALUE recv, ID mid, int argc, const VALUE *argv)
 func RbFuncallPassingBlock(recv VALUE, mid ID, argc int, argv *VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_funcall_passing_block(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv))
+	result := C.protected_rb_funcall_passing_block(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFuncallPassingBlockKw calls `rb_funcall_passing_block_kw` in C
@@ -3853,9 +4177,10 @@ func RbFuncallPassingBlock(recv VALUE, mid ID, argc int, argv *VALUE) VALUE {
 //	VALUE rb_funcall_passing_block_kw(VALUE recv, ID mid, int argc, const VALUE *argv, int kw_splat)
 func RbFuncallPassingBlockKw(recv VALUE, mid ID, argc int, argv *VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_funcall_passing_block_kw(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.int(kw_splat)))
+	result := C.protected_rb_funcall_passing_block_kw(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFuncallWithBlock calls `rb_funcall_with_block` in C
@@ -3865,9 +4190,10 @@ func RbFuncallPassingBlockKw(recv VALUE, mid ID, argc int, argv *VALUE, kw_splat
 //	VALUE rb_funcall_with_block(VALUE recv, ID mid, int argc, const VALUE *argv, VALUE procval)
 func RbFuncallWithBlock(recv VALUE, mid ID, argc int, argv *VALUE, procval VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_funcall_with_block(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.VALUE(procval)))
+	result := C.protected_rb_funcall_with_block(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.VALUE(procval))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFuncallWithBlockKw calls `rb_funcall_with_block_kw` in C
@@ -3877,9 +4203,10 @@ func RbFuncallWithBlock(recv VALUE, mid ID, argc int, argv *VALUE, procval VALUE
 //	VALUE rb_funcall_with_block_kw(VALUE recv, ID mid, int argc, const VALUE *argv, VALUE procval, int kw_splat)
 func RbFuncallWithBlockKw(recv VALUE, mid ID, argc int, argv *VALUE, procval VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_funcall_with_block_kw(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.VALUE(procval), C.int(kw_splat)))
+	result := C.protected_rb_funcall_with_block_kw(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.VALUE(procval), C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFuncallv calls `rb_funcallv` in C
@@ -3888,7 +4215,9 @@ func RbFuncallWithBlockKw(recv VALUE, mid ID, argc int, argv *VALUE, procval VAL
 //
 //	VALUE rb_funcallv(VALUE recv, ID mid, int argc, const VALUE *argv)
 func RbFuncallv(recv VALUE, mid ID, argc int, argv []VALUE) VALUE {
-	return VALUE(C.rb_funcallv(C.VALUE(recv), C.ID(mid), C.int(argc), toCArray[VALUE, C.VALUE](argv)))
+	result := C.protected_rb_funcallv(C.VALUE(recv), C.ID(mid), C.int(argc), toCArray[VALUE, C.VALUE](argv))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbFuncallvKw calls `rb_funcallv_kw` in C
@@ -3898,9 +4227,10 @@ func RbFuncallv(recv VALUE, mid ID, argc int, argv []VALUE) VALUE {
 //	VALUE rb_funcallv_kw(VALUE recv, ID mid, int argc, const VALUE *argv, int kw_splat)
 func RbFuncallvKw(recv VALUE, mid ID, argc int, argv *VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_funcallv_kw(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.int(kw_splat)))
+	result := C.protected_rb_funcallv_kw(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbFuncallvPublic calls `rb_funcallv_public` in C
@@ -3909,7 +4239,9 @@ func RbFuncallvKw(recv VALUE, mid ID, argc int, argv *VALUE, kw_splat int) VALUE
 //
 //	VALUE rb_funcallv_public(VALUE recv, ID mid, int argc, const VALUE *argv)
 func RbFuncallvPublic(recv VALUE, mid ID, argc int, argv []VALUE) VALUE {
-	return VALUE(C.rb_funcallv_public(C.VALUE(recv), C.ID(mid), C.int(argc), toCArray[VALUE, C.VALUE](argv)))
+	result := C.protected_rb_funcallv_public(C.VALUE(recv), C.ID(mid), C.int(argc), toCArray[VALUE, C.VALUE](argv))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbFuncallvPublicKw calls `rb_funcallv_public_kw` in C
@@ -3919,9 +4251,10 @@ func RbFuncallvPublic(recv VALUE, mid ID, argc int, argv []VALUE) VALUE {
 //	VALUE rb_funcallv_public_kw(VALUE recv, ID mid, int argc, const VALUE *argv, int kw_splat)
 func RbFuncallvPublicKw(recv VALUE, mid ID, argc int, argv *VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_funcallv_public_kw(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.int(kw_splat)))
+	result := C.protected_rb_funcallv_public_kw(C.VALUE(recv), C.ID(mid), C.int(argc), &cArgv, C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbGc calls `rb_gc` in C
@@ -4175,7 +4508,9 @@ func RbGetKwargs(keyword_hash VALUE, table *ID, required int, optional int, valu
 //
 //	VALUE rb_get_path(VALUE obj)
 func RbGetPath(obj VALUE) VALUE {
-	return VALUE(C.rb_get_path(C.VALUE(obj)))
+	result := C.protected_rb_get_path(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbGetPathNoChecksafe calls `rb_get_path_no_checksafe` in C
@@ -4205,7 +4540,9 @@ func RbGetValuesAt(obj VALUE, olen Long, argc int, argv *VALUE, arg5 unsafe.Poin
 //
 //	VALUE rb_gets(void)
 func RbGets() VALUE {
-	return VALUE(C.rb_gets())
+	result := C.protected_rb_gets()
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbGlob calls `rb_glob` in C
@@ -4240,7 +4577,9 @@ func RbGvGet(name string) VALUE {
 	char, clean := string2Char(name)
 	defer clean()
 
-	return VALUE(C.rb_gv_get(char))
+	result := C.protected_rb_gv_get(char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbGvSet calls `rb_gv_set` in C
@@ -4252,7 +4591,9 @@ func RbGvSet(name string, val VALUE) VALUE {
 	char, clean := string2Char(name)
 	defer clean()
 
-	return VALUE(C.rb_gv_set(char, C.VALUE(val)))
+	result := C.protected_rb_gv_set(char, C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHash calls `rb_hash` in C
@@ -4261,7 +4602,9 @@ func RbGvSet(name string, val VALUE) VALUE {
 //
 //	VALUE rb_hash(VALUE obj)
 func RbHash(obj VALUE) VALUE {
-	return VALUE(C.rb_hash(C.VALUE(obj)))
+	result := C.protected_rb_hash(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashAref calls `rb_hash_aref` in C
@@ -4270,7 +4613,9 @@ func RbHash(obj VALUE) VALUE {
 //
 //	VALUE rb_hash_aref(VALUE hash, VALUE key)
 func RbHashAref(hash VALUE, key VALUE) VALUE {
-	return VALUE(C.rb_hash_aref(C.VALUE(hash), C.VALUE(key)))
+	result := C.protected_rb_hash_aref(C.VALUE(hash), C.VALUE(key))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashAset calls `rb_hash_aset` in C
@@ -4279,7 +4624,9 @@ func RbHashAref(hash VALUE, key VALUE) VALUE {
 //
 //	VALUE rb_hash_aset(VALUE hash, VALUE key, VALUE val)
 func RbHashAset(hash VALUE, key VALUE, val VALUE) VALUE {
-	return VALUE(C.rb_hash_aset(C.VALUE(hash), C.VALUE(key), C.VALUE(val)))
+	result := C.protected_rb_hash_aset(C.VALUE(hash), C.VALUE(key), C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashBulkInsert calls `rb_hash_bulk_insert` in C
@@ -4310,7 +4657,9 @@ func RbHashBulkInsertIntoStTable(arg1 Long, arg2 *VALUE, arg3 VALUE) {
 //
 //	VALUE rb_hash_clear(VALUE hash)
 func RbHashClear(hash VALUE) VALUE {
-	return VALUE(C.rb_hash_clear(C.VALUE(hash)))
+	result := C.protected_rb_hash_clear(C.VALUE(hash))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashDelete calls `rb_hash_delete` in C
@@ -4319,7 +4668,9 @@ func RbHashClear(hash VALUE) VALUE {
 //
 //	VALUE rb_hash_delete(VALUE hash, VALUE key)
 func RbHashDelete(hash VALUE, key VALUE) VALUE {
-	return VALUE(C.rb_hash_delete(C.VALUE(hash), C.VALUE(key)))
+	result := C.protected_rb_hash_delete(C.VALUE(hash), C.VALUE(key))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashDeleteIf calls `rb_hash_delete_if` in C
@@ -4328,7 +4679,9 @@ func RbHashDelete(hash VALUE, key VALUE) VALUE {
 //
 //	VALUE rb_hash_delete_if(VALUE hash)
 func RbHashDeleteIf(hash VALUE) VALUE {
-	return VALUE(C.rb_hash_delete_if(C.VALUE(hash)))
+	result := C.protected_rb_hash_delete_if(C.VALUE(hash))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashDup calls `rb_hash_dup` in C
@@ -4337,7 +4690,9 @@ func RbHashDeleteIf(hash VALUE) VALUE {
 //
 //	VALUE rb_hash_dup(VALUE hash)
 func RbHashDup(hash VALUE) VALUE {
-	return VALUE(C.rb_hash_dup(C.VALUE(hash)))
+	result := C.protected_rb_hash_dup(C.VALUE(hash))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashFetch calls `rb_hash_fetch` in C
@@ -4346,7 +4701,9 @@ func RbHashDup(hash VALUE) VALUE {
 //
 //	VALUE rb_hash_fetch(VALUE hash, VALUE key)
 func RbHashFetch(hash VALUE, key VALUE) VALUE {
-	return VALUE(C.rb_hash_fetch(C.VALUE(hash), C.VALUE(key)))
+	result := C.protected_rb_hash_fetch(C.VALUE(hash), C.VALUE(key))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashForeach calls `rb_hash_foreach` in C
@@ -4355,7 +4712,8 @@ func RbHashFetch(hash VALUE, key VALUE) VALUE {
 //
 //	void rb_hash_foreach(VALUE hash, int (*func)(VALUE key, VALUE val, VALUE arg), VALUE arg)
 func RbHashForeach(hash VALUE, arg2 unsafe.Pointer, arg VALUE) {
-	C.rb_hash_foreach(C.VALUE(hash), toCFunctionPointer(arg2), C.VALUE(arg))
+	result := C.protected_rb_hash_foreach(C.VALUE(hash), registerGoFunction(arg2, arityHashForeach), C.VALUE(arg))
+	checkJump(result.state)
 }
 
 // RbHashFreeze calls `rb_hash_freeze` in C
@@ -4373,7 +4731,9 @@ func RbHashFreeze(obj VALUE) VALUE {
 //
 //	VALUE rb_hash_lookup(VALUE hash, VALUE key)
 func RbHashLookup(hash VALUE, key VALUE) VALUE {
-	return VALUE(C.rb_hash_lookup(C.VALUE(hash), C.VALUE(key)))
+	result := C.protected_rb_hash_lookup(C.VALUE(hash), C.VALUE(key))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashLookup2 calls `rb_hash_lookup2` in C
@@ -4382,7 +4742,9 @@ func RbHashLookup(hash VALUE, key VALUE) VALUE {
 //
 //	VALUE rb_hash_lookup2(VALUE hash, VALUE key, VALUE def)
 func RbHashLookup2(hash VALUE, key VALUE, def VALUE) VALUE {
-	return VALUE(C.rb_hash_lookup2(C.VALUE(hash), C.VALUE(key), C.VALUE(def)))
+	result := C.protected_rb_hash_lookup2(C.VALUE(hash), C.VALUE(key), C.VALUE(def))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashNew calls `rb_hash_new` in C
@@ -4409,7 +4771,9 @@ func RbHashNewCapa(capa Long) VALUE {
 //
 //	VALUE rb_hash_set_ifnone(VALUE hash, VALUE ifnone)
 func RbHashSetIfnone(hash VALUE, ifnone VALUE) VALUE {
-	return VALUE(C.rb_hash_set_ifnone(C.VALUE(hash), C.VALUE(ifnone)))
+	result := C.protected_rb_hash_set_ifnone(C.VALUE(hash), C.VALUE(ifnone))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbHashSize calls `rb_hash_size` in C
@@ -4458,9 +4822,10 @@ func RbHashTbl(hash VALUE, file string, line int) *StTable {
 //	VALUE rb_hash_update_by(VALUE hash1, VALUE hash2, rb_hash_update_func *func)
 func RbHashUpdateBy(hash1 VALUE, hash2 VALUE, fun *RbHashUpdateFunc) VALUE {
 	var cFun C.rb_hash_update_func
-	ret := VALUE(C.rb_hash_update_by(C.VALUE(hash1), C.VALUE(hash2), &cFun))
+	result := C.protected_rb_hash_update_by(C.VALUE(hash1), C.VALUE(hash2), &cFun)
+	checkJump(result.state)
 	*fun = RbHashUpdateFunc(cFun)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbId2Name calls `rb_id2name` in C
@@ -4496,7 +4861,9 @@ func RbId2Sym(id ID) VALUE {
 //
 //	ID rb_id_attrset(ID id)
 func RbIdAttrset(id ID) ID {
-	return ID(C.rb_id_attrset(C.ID(id)))
+	result := C.protected_rb_id_attrset(C.ID(id))
+	checkJump(result.state)
+	return ID(result.ret)
 }
 
 // RbIncludeModule calls `rb_include_module` in C
@@ -4505,7 +4872,8 @@ func RbIdAttrset(id ID) ID {
 //
 //	void rb_include_module(VALUE klass, VALUE module)
 func RbIncludeModule(klass VALUE, module VALUE) {
-	C.rb_include_module(C.VALUE(klass), C.VALUE(module))
+	result := C.protected_rb_include_module(C.VALUE(klass), C.VALUE(module))
+	checkJump(result.state)
 }
 
 // RbInspect calls `rb_inspect` in C
@@ -4514,7 +4882,9 @@ func RbIncludeModule(klass VALUE, module VALUE) {
 //
 //	VALUE rb_inspect(VALUE obj)
 func RbInspect(obj VALUE) VALUE {
-	return VALUE(C.rb_inspect(C.VALUE(obj)))
+	result := C.protected_rb_inspect(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbInt2Big calls `rb_int2big` in C
@@ -4655,7 +5025,8 @@ func RbInternedStrCstr(ptr string) VALUE {
 //
 //	void rb_interrupt(void)
 func RbInterrupt() {
-	C.rb_interrupt()
+	result := C.protected_rb_interrupt()
+	checkJump(result.state)
 }
 
 // RbInvalidStr calls `rb_invalid_str` in C
@@ -4670,7 +5041,8 @@ func RbInvalidStr(str string, t string) {
 	charT, cleanChart := string2Char(t)
 	defer cleanChart()
 
-	C.rb_invalid_str(charStr, charT)
+	result := C.protected_rb_invalid_str(charStr, charT)
+	checkJump(result.state)
 }
 
 // RbIoAddstr calls `rb_io_addstr` in C
@@ -4679,7 +5051,9 @@ func RbInvalidStr(str string, t string) {
 //
 //	VALUE rb_io_addstr(VALUE io, VALUE str)
 func RbIoAddstr(io VALUE, str VALUE) VALUE {
-	return VALUE(C.rb_io_addstr(C.VALUE(io), C.VALUE(str)))
+	result := C.protected_rb_io_addstr(C.VALUE(io), C.VALUE(str))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoAscii8BitBinmode calls `rb_io_ascii8bit_binmode` in C
@@ -4688,7 +5062,9 @@ func RbIoAddstr(io VALUE, str VALUE) VALUE {
 //
 //	VALUE rb_io_ascii8bit_binmode(VALUE io)
 func RbIoAscii8BitBinmode(io VALUE) VALUE {
-	return VALUE(C.rb_io_ascii8bit_binmode(C.VALUE(io)))
+	result := C.protected_rb_io_ascii8bit_binmode(C.VALUE(io))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoBinmode calls `rb_io_binmode` in C
@@ -4697,7 +5073,9 @@ func RbIoAscii8BitBinmode(io VALUE) VALUE {
 //
 //	VALUE rb_io_binmode(VALUE io)
 func RbIoBinmode(io VALUE) VALUE {
-	return VALUE(C.rb_io_binmode(C.VALUE(io)))
+	result := C.protected_rb_io_binmode(C.VALUE(io))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoClose calls `rb_io_close` in C
@@ -4706,7 +5084,9 @@ func RbIoBinmode(io VALUE) VALUE {
 //
 //	VALUE rb_io_close(VALUE io)
 func RbIoClose(io VALUE) VALUE {
-	return VALUE(C.rb_io_close(C.VALUE(io)))
+	result := C.protected_rb_io_close(C.VALUE(io))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoEof calls `rb_io_eof` in C
@@ -4715,7 +5095,9 @@ func RbIoClose(io VALUE) VALUE {
 //
 //	VALUE rb_io_eof(VALUE io)
 func RbIoEof(io VALUE) VALUE {
-	return VALUE(C.rb_io_eof(C.VALUE(io)))
+	result := C.protected_rb_io_eof(C.VALUE(io))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoFdopen calls `rb_io_fdopen` in C
@@ -4727,7 +5109,9 @@ func RbIoFdopen(fd int, flags int, path string) VALUE {
 	char, clean := string2Char(path)
 	defer clean()
 
-	return VALUE(C.rb_io_fdopen(C.int(fd), C.int(flags), char))
+	result := C.protected_rb_io_fdopen(C.int(fd), C.int(flags), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoFlush calls `rb_io_flush` in C
@@ -4736,7 +5120,9 @@ func RbIoFdopen(fd int, flags int, path string) VALUE {
 //
 //	VALUE rb_io_flush(VALUE io)
 func RbIoFlush(io VALUE) VALUE {
-	return VALUE(C.rb_io_flush(C.VALUE(io)))
+	result := C.protected_rb_io_flush(C.VALUE(io))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoGetbyte calls `rb_io_getbyte` in C
@@ -4745,7 +5131,9 @@ func RbIoFlush(io VALUE) VALUE {
 //
 //	VALUE rb_io_getbyte(VALUE io)
 func RbIoGetbyte(io VALUE) VALUE {
-	return VALUE(C.rb_io_getbyte(C.VALUE(io)))
+	result := C.protected_rb_io_getbyte(C.VALUE(io))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoGets calls `rb_io_gets` in C
@@ -4754,7 +5142,9 @@ func RbIoGetbyte(io VALUE) VALUE {
 //
 //	VALUE rb_io_gets(VALUE io)
 func RbIoGets(io VALUE) VALUE {
-	return VALUE(C.rb_io_gets(C.VALUE(io)))
+	result := C.protected_rb_io_gets(C.VALUE(io))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoPrint calls `rb_io_print` in C
@@ -4764,9 +5154,10 @@ func RbIoGets(io VALUE) VALUE {
 //	VALUE rb_io_print(int argc, const VALUE *argv, VALUE io)
 func RbIoPrint(argc int, argv *VALUE, io VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_io_print(C.int(argc), &cArgv, C.VALUE(io)))
+	result := C.protected_rb_io_print(C.int(argc), &cArgv, C.VALUE(io))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbIoPrintf calls `rb_io_printf` in C
@@ -4776,9 +5167,10 @@ func RbIoPrint(argc int, argv *VALUE, io VALUE) VALUE {
 //	VALUE rb_io_printf(int argc, const VALUE *argv, VALUE io)
 func RbIoPrintf(argc int, argv *VALUE, io VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_io_printf(C.int(argc), &cArgv, C.VALUE(io)))
+	result := C.protected_rb_io_printf(C.int(argc), &cArgv, C.VALUE(io))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbIoPuts calls `rb_io_puts` in C
@@ -4788,9 +5180,10 @@ func RbIoPrintf(argc int, argv *VALUE, io VALUE) VALUE {
 //	VALUE rb_io_puts(int argc, const VALUE *argv, VALUE io)
 func RbIoPuts(argc int, argv *VALUE, io VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_io_puts(C.int(argc), &cArgv, C.VALUE(io)))
+	result := C.protected_rb_io_puts(C.int(argc), &cArgv, C.VALUE(io))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbIoUngetbyte calls `rb_io_ungetbyte` in C
@@ -4799,7 +5192,9 @@ func RbIoPuts(argc int, argv *VALUE, io VALUE) VALUE {
 //
 //	VALUE rb_io_ungetbyte(VALUE io, VALUE b)
 func RbIoUngetbyte(io VALUE, b VALUE) VALUE {
-	return VALUE(C.rb_io_ungetbyte(C.VALUE(io), C.VALUE(b)))
+	result := C.protected_rb_io_ungetbyte(C.VALUE(io), C.VALUE(b))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoUngetc calls `rb_io_ungetc` in C
@@ -4808,7 +5203,9 @@ func RbIoUngetbyte(io VALUE, b VALUE) VALUE {
 //
 //	VALUE rb_io_ungetc(VALUE io, VALUE c)
 func RbIoUngetc(io VALUE, c VALUE) VALUE {
-	return VALUE(C.rb_io_ungetc(C.VALUE(io), C.VALUE(c)))
+	result := C.protected_rb_io_ungetc(C.VALUE(io), C.VALUE(c))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIoWrite calls `rb_io_write` in C
@@ -4817,7 +5214,9 @@ func RbIoUngetc(io VALUE, c VALUE) VALUE {
 //
 //	VALUE rb_io_write(VALUE io, VALUE str)
 func RbIoWrite(io VALUE, str VALUE) VALUE {
-	return VALUE(C.rb_io_write(C.VALUE(io), C.VALUE(str)))
+	result := C.protected_rb_io_write(C.VALUE(io), C.VALUE(str))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIsAbsolutePath calls `rb_is_absolute_path` in C
@@ -5018,7 +5417,8 @@ func RbIsxdigit(c int) int {
 //
 //	void rb_iter_break(void)
 func RbIterBreak() {
-	C.rb_iter_break()
+	result := C.protected_rb_iter_break()
+	checkJump(result.state)
 }
 
 // RbIterBreakValue calls `rb_iter_break_value` in C
@@ -5027,7 +5427,8 @@ func RbIterBreak() {
 //
 //	void rb_iter_break_value(VALUE val)
 func RbIterBreakValue(val VALUE) {
-	C.rb_iter_break_value(C.VALUE(val))
+	result := C.protected_rb_iter_break_value(C.VALUE(val))
+	checkJump(result.state)
 }
 
 // RbIvGet calls `rb_iv_get` in C
@@ -5039,7 +5440,9 @@ func RbIvGet(obj VALUE, name string) VALUE {
 	char, clean := string2Char(name)
 	defer clean()
 
-	return VALUE(C.rb_iv_get(C.VALUE(obj), char))
+	result := C.protected_rb_iv_get(C.VALUE(obj), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIvSet calls `rb_iv_set` in C
@@ -5051,7 +5454,9 @@ func RbIvSet(obj VALUE, name string, val VALUE) VALUE {
 	char, clean := string2Char(name)
 	defer clean()
 
-	return VALUE(C.rb_iv_set(C.VALUE(obj), char, C.VALUE(val)))
+	result := C.protected_rb_iv_set(C.VALUE(obj), char, C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIvarCount calls `rb_ivar_count` in C
@@ -5069,7 +5474,9 @@ func RbIvarCount(obj VALUE) StIndexT {
 //
 //	VALUE rb_ivar_defined(VALUE obj, ID name)
 func RbIvarDefined(obj VALUE, name ID) VALUE {
-	return VALUE(C.rb_ivar_defined(C.VALUE(obj), C.ID(name)))
+	result := C.protected_rb_ivar_defined(C.VALUE(obj), C.ID(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIvarForeach calls `rb_ivar_foreach` in C
@@ -5087,7 +5494,9 @@ func RbIvarForeach(obj VALUE, arg2 unsafe.Pointer, arg StDataT) {
 //
 //	VALUE rb_ivar_get(VALUE obj, ID name)
 func RbIvarGet(obj VALUE, name ID) VALUE {
-	return VALUE(C.rb_ivar_get(C.VALUE(obj), C.ID(name)))
+	result := C.protected_rb_ivar_get(C.VALUE(obj), C.ID(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbIvarSet calls `rb_ivar_set` in C
@@ -5096,7 +5505,9 @@ func RbIvarGet(obj VALUE, name ID) VALUE {
 //
 //	VALUE rb_ivar_set(VALUE obj, ID name, VALUE val)
 func RbIvarSet(obj VALUE, name ID, val VALUE) VALUE {
-	return VALUE(C.rb_ivar_set(C.VALUE(obj), C.ID(name), C.VALUE(val)))
+	result := C.protected_rb_ivar_set(C.VALUE(obj), C.ID(name), C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbJumpTag calls `rb_jump_tag` in C
@@ -5105,7 +5516,8 @@ func RbIvarSet(obj VALUE, name ID, val VALUE) VALUE {
 //
 //	void rb_jump_tag(int state)
 func RbJumpTag(state int) {
-	C.rb_jump_tag(C.int(state))
+	result := C.protected_rb_jump_tag(C.int(state))
+	checkJump(result.state)
 }
 
 // RbKeywordGivenP calls `rb_keyword_given_p` in C
@@ -5177,7 +5589,8 @@ func RbLl2NumInline(n Longlong) VALUE {
 //
 //	void rb_load(VALUE path, int wrap)
 func RbLoad(path VALUE, wrap int) {
-	C.rb_load(C.VALUE(path), C.int(wrap))
+	result := C.protected_rb_load(C.VALUE(path), C.int(wrap))
+	checkJump(result.state)
 }
 
 // RbLoadFile calls `rb_load_file` in C
@@ -5242,7 +5655,9 @@ func RbLocaleStrNewCstr(ptr string) VALUE {
 //
 //	rb_long2int_inline(long n)
 func RbLong2IntInline(n Long) int {
-	return int(C.rb_long2int_inline(C.long(n)))
+	result := C.protected_rb_long2int_inline(C.long(n))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbLong2NumInline calls `rb_long2num_inline` in C
@@ -5334,7 +5749,9 @@ func RbMarshalDefineCompat(newclass VALUE, oldclass VALUE, arg3 unsafe.Pointer, 
 //
 //	VALUE rb_marshal_dump(VALUE obj, VALUE port)
 func RbMarshalDump(obj VALUE, port VALUE) VALUE {
-	return VALUE(C.rb_marshal_dump(C.VALUE(obj), C.VALUE(port)))
+	result := C.protected_rb_marshal_dump(C.VALUE(obj), C.VALUE(port))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbMarshalLoad calls `rb_marshal_load` in C
@@ -5343,7 +5760,9 @@ func RbMarshalDump(obj VALUE, port VALUE) VALUE {
 //
 //	VALUE rb_marshal_load(VALUE port)
 func RbMarshalLoad(port VALUE) VALUE {
-	return VALUE(C.rb_marshal_load(C.VALUE(port)))
+	result := C.protected_rb_marshal_load(C.VALUE(port))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbMatchBusy calls `rb_match_busy` in C
@@ -5352,7 +5771,8 @@ func RbMarshalLoad(port VALUE) VALUE {
 //
 //	void rb_match_busy(VALUE md)
 func RbMatchBusy(md VALUE) {
-	C.rb_match_busy(C.VALUE(md))
+	result := C.protected_rb_match_busy(C.VALUE(md))
+	checkJump(result.state)
 }
 
 // RbMemClear calls `rb_mem_clear` in C
@@ -5417,7 +5837,9 @@ func RbMethodBasicDefinitionP(klass VALUE, mid ID) int {
 //
 //	int rb_method_boundp(VALUE klass, ID id, int ex)
 func RbMethodBoundp(klass VALUE, id ID, ex int) int {
-	return int(C.rb_method_boundp(C.VALUE(klass), C.ID(id), C.int(ex)))
+	result := C.protected_rb_method_boundp(C.VALUE(klass), C.ID(id), C.int(ex))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbMethodCall calls `rb_method_call` in C
@@ -5427,9 +5849,10 @@ func RbMethodBoundp(klass VALUE, id ID, ex int) int {
 //	VALUE rb_method_call(int argc, const VALUE *argv, VALUE recv)
 func RbMethodCall(argc int, argv *VALUE, recv VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_method_call(C.int(argc), &cArgv, C.VALUE(recv)))
+	result := C.protected_rb_method_call(C.int(argc), &cArgv, C.VALUE(recv))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbMethodCallKw calls `rb_method_call_kw` in C
@@ -5439,9 +5862,10 @@ func RbMethodCall(argc int, argv *VALUE, recv VALUE) VALUE {
 //	VALUE rb_method_call_kw(int argc, const VALUE *argv, VALUE recv, int kw_splat)
 func RbMethodCallKw(argc int, argv *VALUE, recv VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_method_call_kw(C.int(argc), &cArgv, C.VALUE(recv), C.int(kw_splat)))
+	result := C.protected_rb_method_call_kw(C.int(argc), &cArgv, C.VALUE(recv), C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbMethodCallWithBlock calls `rb_method_call_with_block` in C
@@ -5451,9 +5875,10 @@ func RbMethodCallKw(argc int, argv *VALUE, recv VALUE, kw_splat int) VALUE {
 //	VALUE rb_method_call_with_block(int argc, const VALUE *argv, VALUE recv, VALUE proc)
 func RbMethodCallWithBlock(argc int, argv *VALUE, recv VALUE, proc VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_method_call_with_block(C.int(argc), &cArgv, C.VALUE(recv), C.VALUE(proc)))
+	result := C.protected_rb_method_call_with_block(C.int(argc), &cArgv, C.VALUE(recv), C.VALUE(proc))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbMethodCallWithBlockKw calls `rb_method_call_with_block_kw` in C
@@ -5463,9 +5888,10 @@ func RbMethodCallWithBlock(argc int, argv *VALUE, recv VALUE, proc VALUE) VALUE 
 //	VALUE rb_method_call_with_block_kw(int argc, const VALUE *argv, VALUE recv, VALUE proc, int kw_splat)
 func RbMethodCallWithBlockKw(argc int, argv *VALUE, recv VALUE, proc VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_method_call_with_block_kw(C.int(argc), &cArgv, C.VALUE(recv), C.VALUE(proc), C.int(kw_splat)))
+	result := C.protected_rb_method_call_with_block_kw(C.int(argc), &cArgv, C.VALUE(recv), C.VALUE(proc), C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbModAncestors calls `rb_mod_ancestors` in C
@@ -5474,7 +5900,9 @@ func RbMethodCallWithBlockKw(argc int, argv *VALUE, recv VALUE, proc VALUE, kw_s
 //
 //	VALUE rb_mod_ancestors(VALUE mod)
 func RbModAncestors(mod VALUE) VALUE {
-	return VALUE(C.rb_mod_ancestors(C.VALUE(mod)))
+	result := C.protected_rb_mod_ancestors(C.VALUE(mod))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbModClassVariables calls `rb_mod_class_variables` in C
@@ -5484,9 +5912,10 @@ func RbModAncestors(mod VALUE) VALUE {
 //	VALUE rb_mod_class_variables(int argc, const VALUE *argv, VALUE recv)
 func RbModClassVariables(argc int, argv *VALUE, recv VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_mod_class_variables(C.int(argc), &cArgv, C.VALUE(recv)))
+	result := C.protected_rb_mod_class_variables(C.int(argc), &cArgv, C.VALUE(recv))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbModConstAt calls `rb_mod_const_at` in C
@@ -5514,9 +5943,10 @@ func RbModConstOf(arg1 VALUE, arg2 unsafe.Pointer) unsafe.Pointer {
 //	VALUE rb_mod_constants(int argc, const VALUE *argv, VALUE recv)
 func RbModConstants(argc int, argv *VALUE, recv VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_mod_constants(C.int(argc), &cArgv, C.VALUE(recv)))
+	result := C.protected_rb_mod_constants(C.int(argc), &cArgv, C.VALUE(recv))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbModIncludeP calls `rb_mod_include_p` in C
@@ -5525,7 +5955,9 @@ func RbModConstants(argc int, argv *VALUE, recv VALUE) VALUE {
 //
 //	VALUE rb_mod_include_p(VALUE child, VALUE parent)
 func RbModIncludeP(child VALUE, parent VALUE) VALUE {
-	return VALUE(C.rb_mod_include_p(C.VALUE(child), C.VALUE(parent)))
+	result := C.protected_rb_mod_include_p(C.VALUE(child), C.VALUE(parent))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbModIncludedModules calls `rb_mod_included_modules` in C
@@ -5534,7 +5966,9 @@ func RbModIncludeP(child VALUE, parent VALUE) VALUE {
 //
 //	VALUE rb_mod_included_modules(VALUE mod)
 func RbModIncludedModules(mod VALUE) VALUE {
-	return VALUE(C.rb_mod_included_modules(C.VALUE(mod)))
+	result := C.protected_rb_mod_included_modules(C.VALUE(mod))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbModInitCopy calls `rb_mod_init_copy` in C
@@ -5543,7 +5977,9 @@ func RbModIncludedModules(mod VALUE) VALUE {
 //
 //	VALUE rb_mod_init_copy(VALUE clone, VALUE orig)
 func RbModInitCopy(clone VALUE, orig VALUE) VALUE {
-	return VALUE(C.rb_mod_init_copy(C.VALUE(clone), C.VALUE(orig)))
+	result := C.protected_rb_mod_init_copy(C.VALUE(clone), C.VALUE(orig))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbModMethodArity calls `rb_mod_method_arity` in C
@@ -5552,7 +5988,9 @@ func RbModInitCopy(clone VALUE, orig VALUE) VALUE {
 //
 //	int rb_mod_method_arity(VALUE mod, ID mid)
 func RbModMethodArity(mod VALUE, mid ID) int {
-	return int(C.rb_mod_method_arity(C.VALUE(mod), C.ID(mid)))
+	result := C.protected_rb_mod_method_arity(C.VALUE(mod), C.ID(mid))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbModModuleEval calls `rb_mod_module_eval` in C
@@ -5562,9 +6000,10 @@ func RbModMethodArity(mod VALUE, mid ID) int {
 //	VALUE rb_mod_module_eval(int argc, const VALUE *argv, VALUE mod)
 func RbModModuleEval(argc int, argv *VALUE, mod VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_mod_module_eval(C.int(argc), &cArgv, C.VALUE(mod)))
+	result := C.protected_rb_mod_module_eval(C.int(argc), &cArgv, C.VALUE(mod))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbModModuleExec calls `rb_mod_module_exec` in C
@@ -5574,9 +6013,10 @@ func RbModModuleEval(argc int, argv *VALUE, mod VALUE) VALUE {
 //	VALUE rb_mod_module_exec(int argc, const VALUE *argv, VALUE mod)
 func RbModModuleExec(argc int, argv *VALUE, mod VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_mod_module_exec(C.int(argc), &cArgv, C.VALUE(mod)))
+	result := C.protected_rb_mod_module_exec(C.int(argc), &cArgv, C.VALUE(mod))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbModName calls `rb_mod_name` in C
@@ -5585,7 +6025,9 @@ func RbModModuleExec(argc int, argv *VALUE, mod VALUE) VALUE {
 //
 //	VALUE rb_mod_name(VALUE mod)
 func RbModName(mod VALUE) VALUE {
-	return VALUE(C.rb_mod_name(C.VALUE(mod)))
+	result := C.protected_rb_mod_name(C.VALUE(mod))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbModRemoveConst calls `rb_mod_remove_const` in C
@@ -5594,7 +6036,9 @@ func RbModName(mod VALUE) VALUE {
 //
 //	VALUE rb_mod_remove_const(VALUE space, VALUE name)
 func RbModRemoveConst(space VALUE, name VALUE) VALUE {
-	return VALUE(C.rb_mod_remove_const(C.VALUE(space), C.VALUE(name)))
+	result := C.protected_rb_mod_remove_const(C.VALUE(space), C.VALUE(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbModRemoveCvar calls `rb_mod_remove_cvar` in C
@@ -5603,7 +6047,9 @@ func RbModRemoveConst(space VALUE, name VALUE) VALUE {
 //
 //	VALUE rb_mod_remove_cvar(VALUE mod, VALUE name)
 func RbModRemoveCvar(mod VALUE, name VALUE) VALUE {
-	return VALUE(C.rb_mod_remove_cvar(C.VALUE(mod), C.VALUE(name)))
+	result := C.protected_rb_mod_remove_cvar(C.VALUE(mod), C.VALUE(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbModSysFail calls `rb_mod_sys_fail` in C
@@ -5615,7 +6061,8 @@ func RbModSysFail(mod VALUE, msg string) {
 	char, clean := string2Char(msg)
 	defer clean()
 
-	C.rb_mod_sys_fail(C.VALUE(mod), char)
+	result := C.protected_rb_mod_sys_fail(C.VALUE(mod), char)
+	checkJump(result.state)
 }
 
 // RbModSysFailStr calls `rb_mod_sys_fail_str` in C
@@ -5624,7 +6071,8 @@ func RbModSysFail(mod VALUE, msg string) {
 //
 //	void rb_mod_sys_fail_str(VALUE mod, VALUE msg)
 func RbModSysFailStr(mod VALUE, msg VALUE) {
-	C.rb_mod_sys_fail_str(C.VALUE(mod), C.VALUE(msg))
+	result := C.protected_rb_mod_sys_fail_str(C.VALUE(mod), C.VALUE(msg))
+	checkJump(result.state)
 }
 
 // RbModSyserrFail calls `rb_mod_syserr_fail` in C
@@ -5636,7 +6084,8 @@ func RbModSyserrFail(mod VALUE, err int, msg string) {
 	char, clean := string2Char(msg)
 	defer clean()
 
-	C.rb_mod_syserr_fail(C.VALUE(mod), C.int(err), char)
+	result := C.protected_rb_mod_syserr_fail(C.VALUE(mod), C.int(err), char)
+	checkJump(result.state)
 }
 
 // RbModSyserrFailStr calls `rb_mod_syserr_fail_str` in C
@@ -5645,7 +6094,8 @@ func RbModSyserrFail(mod VALUE, err int, msg string) {
 //
 //	void rb_mod_syserr_fail_str(VALUE mod, int err, VALUE msg)
 func RbModSyserrFailStr(mod VALUE, err int, msg VALUE) {
-	C.rb_mod_syserr_fail_str(C.VALUE(mod), C.int(err), C.VALUE(msg))
+	result := C.protected_rb_mod_syserr_fail_str(C.VALUE(mod), C.int(err), C.VALUE(msg))
+	checkJump(result.state)
 }
 
 // RbModuleNew calls `rb_module_new` in C
@@ -5675,7 +6125,8 @@ func RbMulSizeOverflow(a SizeT, b SizeT, max SizeT, c *SizeT) int {
 //
 //	void rb_must_asciicompat(VALUE obj)
 func RbMustAsciicompat(obj VALUE) {
-	C.rb_must_asciicompat(C.VALUE(obj))
+	result := C.protected_rb_must_asciicompat(C.VALUE(obj))
+	checkJump(result.state)
 }
 
 // RbMutexLock calls `rb_mutex_lock` in C
@@ -5684,7 +6135,9 @@ func RbMustAsciicompat(obj VALUE) {
 //
 //	VALUE rb_mutex_lock(VALUE mutex)
 func RbMutexLock(mutex VALUE) VALUE {
-	return VALUE(C.rb_mutex_lock(C.VALUE(mutex)))
+	result := C.protected_rb_mutex_lock(C.VALUE(mutex))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbMutexLockedP calls `rb_mutex_locked_p` in C
@@ -5711,7 +6164,9 @@ func RbMutexNew() VALUE {
 //
 //	VALUE rb_mutex_sleep(VALUE self, VALUE timeout)
 func RbMutexSleep(self VALUE, timeout VALUE) VALUE {
-	return VALUE(C.rb_mutex_sleep(C.VALUE(self), C.VALUE(timeout)))
+	result := C.protected_rb_mutex_sleep(C.VALUE(self), C.VALUE(timeout))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbMutexSynchronize calls `rb_mutex_synchronize` in C
@@ -5720,7 +6175,9 @@ func RbMutexSleep(self VALUE, timeout VALUE) VALUE {
 //
 //	VALUE rb_mutex_synchronize(VALUE mutex, VALUE (*func)(VALUE arg), VALUE arg)
 func RbMutexSynchronize(mutex VALUE, arg2 unsafe.Pointer, arg VALUE) VALUE {
-	return VALUE(C.rb_mutex_synchronize(C.VALUE(mutex), toCFunctionPointer(arg2), C.VALUE(arg)))
+	result := C.protected_rb_mutex_synchronize(C.VALUE(mutex), toCCallbackPointer(arg2, 0), C.VALUE(arg))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbMutexTrylock calls `rb_mutex_trylock` in C
@@ -5729,7 +6186,9 @@ func RbMutexSynchronize(mutex VALUE, arg2 unsafe.Pointer, arg VALUE) VALUE {
 //
 //	VALUE rb_mutex_trylock(VALUE mutex)
 func RbMutexTrylock(mutex VALUE) VALUE {
-	return VALUE(C.rb_mutex_trylock(C.VALUE(mutex)))
+	result := C.protected_rb_mutex_trylock(C.VALUE(mutex))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbMutexUnlock calls `rb_mutex_unlock` in C
@@ -5738,7 +6197,9 @@ func RbMutexTrylock(mutex VALUE) VALUE {
 //
 //	VALUE rb_mutex_unlock(VALUE mutex)
 func RbMutexUnlock(mutex VALUE) VALUE {
-	return VALUE(C.rb_mutex_unlock(C.VALUE(mutex)))
+	result := C.protected_rb_mutex_unlock(C.VALUE(mutex))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbNeedBlock calls `rb_need_block` in C
@@ -5747,7 +6208,8 @@ func RbMutexUnlock(mutex VALUE) VALUE {
 //
 //	void rb_need_block(void)
 func RbNeedBlock() {
-	C.rb_need_block()
+	result := C.protected_rb_need_block()
+	checkJump(result.state)
 }
 
 // RbNotimplement calls `rb_notimplement` in C
@@ -5756,7 +6218,8 @@ func RbNeedBlock() {
 //
 //	void rb_notimplement(void)
 func RbNotimplement() {
-	C.rb_notimplement()
+	result := C.protected_rb_notimplement()
+	checkJump(result.state)
 }
 
 // RbNum2CharInline calls `rb_num2char_inline` in C
@@ -5765,7 +6228,9 @@ func RbNotimplement() {
 //
 //	rb_num2char_inline(VALUE x)
 func RbNum2CharInline(x VALUE) Char {
-	return Char(C.rb_num2char_inline(C.VALUE(x)))
+	result := C.protected_rb_num2char_inline(C.VALUE(x))
+	checkJump(result.state)
+	return Char(result.ret)
 }
 
 // RbNum2Dbl calls `rb_num2dbl` in C
@@ -5774,7 +6239,9 @@ func RbNum2CharInline(x VALUE) Char {
 //
 //	double rb_num2dbl(VALUE num)
 func RbNum2Dbl(num VALUE) Double {
-	return Double(C.rb_num2dbl(C.VALUE(num)))
+	result := C.protected_rb_num2dbl(C.VALUE(num))
+	checkJump(result.state)
+	return Double(result.ret)
 }
 
 // RbNum2Fix calls `rb_num2fix` in C
@@ -5783,7 +6250,9 @@ func RbNum2Dbl(num VALUE) Double {
 //
 //	VALUE rb_num2fix(VALUE val)
 func RbNum2Fix(val VALUE) VALUE {
-	return VALUE(C.rb_num2fix(C.VALUE(val)))
+	result := C.protected_rb_num2fix(C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbNum2Int calls `rb_num2int` in C
@@ -5792,7 +6261,9 @@ func RbNum2Fix(val VALUE) VALUE {
 //
 //	long rb_num2int(VALUE num)
 func RbNum2Int(num VALUE) Long {
-	return Long(C.rb_num2int(C.VALUE(num)))
+	result := C.protected_rb_num2int(C.VALUE(num))
+	checkJump(result.state)
+	return Long(result.ret)
 }
 
 // RbNum2IntInline calls `rb_num2int_inline` in C
@@ -5801,7 +6272,9 @@ func RbNum2Int(num VALUE) Long {
 //
 //	rb_num2int_inline(VALUE x)
 func RbNum2IntInline(x VALUE) int {
-	return int(C.rb_num2int_inline(C.VALUE(x)))
+	result := C.protected_rb_num2int_inline(C.VALUE(x))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbNum2Ll calls `rb_num2ll` in C
@@ -5810,7 +6283,9 @@ func RbNum2IntInline(x VALUE) int {
 //
 //	rb_num2ll(VALUE num)
 func RbNum2Ll(num VALUE) Longlong {
-	return Longlong(C.rb_num2ll(C.VALUE(num)))
+	result := C.protected_rb_num2ll(C.VALUE(num))
+	checkJump(result.state)
+	return Longlong(result.ret)
 }
 
 // RbNum2LlInline calls `rb_num2ll_inline` in C
@@ -5819,7 +6294,9 @@ func RbNum2Ll(num VALUE) Longlong {
 //
 //	rb_num2ll_inline(VALUE x)
 func RbNum2LlInline(x VALUE) Longlong {
-	return Longlong(C.rb_num2ll_inline(C.VALUE(x)))
+	result := C.protected_rb_num2ll_inline(C.VALUE(x))
+	checkJump(result.state)
+	return Longlong(result.ret)
 }
 
 // RbNum2Long calls `rb_num2long` in C
@@ -5828,7 +6305,9 @@ func RbNum2LlInline(x VALUE) Longlong {
 //
 //	long rb_num2long(VALUE num)
 func RbNum2Long(num VALUE) Long {
-	return Long(C.rb_num2long(C.VALUE(num)))
+	result := C.protected_rb_num2long(C.VALUE(num))
+	checkJump(result.state)
+	return Long(result.ret)
 }
 
 // RbNum2LongInline calls `rb_num2long_inline` in C
@@ -5837,7 +6316,9 @@ func RbNum2Long(num VALUE) Long {
 //
 //	rb_num2long_inline(VALUE x)
 func RbNum2LongInline(x VALUE) Long {
-	return Long(C.rb_num2long_inline(C.VALUE(x)))
+	result := C.protected_rb_num2long_inline(C.VALUE(x))
+	checkJump(result.state)
+	return Long(result.ret)
 }
 
 // RbNum2Short calls `rb_num2short` in C
@@ -5846,7 +6327,9 @@ func RbNum2LongInline(x VALUE) Long {
 //
 //	short rb_num2short(VALUE num)
 func RbNum2Short(num VALUE) Short {
-	return Short(C.rb_num2short(C.VALUE(num)))
+	result := C.protected_rb_num2short(C.VALUE(num))
+	checkJump(result.state)
+	return Short(result.ret)
 }
 
 // RbNum2ShortInline calls `rb_num2short_inline` in C
@@ -5855,7 +6338,9 @@ func RbNum2Short(num VALUE) Short {
 //
 //	rb_num2short_inline(VALUE x)
 func RbNum2ShortInline(x VALUE) Short {
-	return Short(C.rb_num2short_inline(C.VALUE(x)))
+	result := C.protected_rb_num2short_inline(C.VALUE(x))
+	checkJump(result.state)
+	return Short(result.ret)
 }
 
 // RbNum2Uint calls `rb_num2uint` in C
@@ -5864,7 +6349,9 @@ func RbNum2ShortInline(x VALUE) Short {
 //
 //	unsigned long rb_num2uint(VALUE num)
 func RbNum2Uint(num VALUE) uint {
-	return uint(C.rb_num2uint(C.VALUE(num)))
+	result := C.protected_rb_num2uint(C.VALUE(num))
+	checkJump(result.state)
+	return uint(result.ret)
 }
 
 // RbNum2Ull calls `rb_num2ull` in C
@@ -5873,7 +6360,9 @@ func RbNum2Uint(num VALUE) uint {
 //
 //	rb_num2ull(VALUE num)
 func RbNum2Ull(num VALUE) Ulonglong {
-	return Ulonglong(C.rb_num2ull(C.VALUE(num)))
+	result := C.protected_rb_num2ull(C.VALUE(num))
+	checkJump(result.state)
+	return Ulonglong(result.ret)
 }
 
 // RbNum2UllInline calls `rb_num2ull_inline` in C
@@ -5882,7 +6371,9 @@ func RbNum2Ull(num VALUE) Ulonglong {
 //
 //	rb_num2ull_inline(VALUE x)
 func RbNum2UllInline(x VALUE) Ulonglong {
-	return Ulonglong(C.rb_num2ull_inline(C.VALUE(x)))
+	result := C.protected_rb_num2ull_inline(C.VALUE(x))
+	checkJump(result.state)
+	return Ulonglong(result.ret)
 }
 
 // RbNum2Ulong calls `rb_num2ulong` in C
@@ -5891,7 +6382,9 @@ func RbNum2UllInline(x VALUE) Ulonglong {
 //
 //	unsigned long rb_num2ulong(VALUE num)
 func RbNum2Ulong(num VALUE) uint {
-	return uint(C.rb_num2ulong(C.VALUE(num)))
+	result := C.protected_rb_num2ulong(C.VALUE(num))
+	checkJump(result.state)
+	return uint(result.ret)
 }
 
 // RbNum2UlongInline calls `rb_num2ulong_inline` in C
@@ -5900,7 +6393,9 @@ func RbNum2Ulong(num VALUE) uint {
 //
 //	rb_num2ulong_inline(VALUE x)
 func RbNum2UlongInline(x VALUE) uint {
-	return uint(C.rb_num2ulong_inline(C.VALUE(x)))
+	result := C.protected_rb_num2ulong_inline(C.VALUE(x))
+	checkJump(result.state)
+	return uint(result.ret)
 }
 
 // RbNum2Ushort calls `rb_num2ushort` in C
@@ -5909,7 +6404,9 @@ func RbNum2UlongInline(x VALUE) uint {
 //
 //	unsigned short rb_num2ushort(VALUE num)
 func RbNum2Ushort(num VALUE) Ushort {
-	return Ushort(C.rb_num2ushort(C.VALUE(num)))
+	result := C.protected_rb_num2ushort(C.VALUE(num))
+	checkJump(result.state)
+	return Ushort(result.ret)
 }
 
 // RbNumCoerceBin calls `rb_num_coerce_bin` in C
@@ -5918,7 +6415,9 @@ func RbNum2Ushort(num VALUE) Ushort {
 //
 //	VALUE rb_num_coerce_bin(VALUE lhs, VALUE rhs, ID op)
 func RbNumCoerceBin(lhs VALUE, rhs VALUE, op ID) VALUE {
-	return VALUE(C.rb_num_coerce_bin(C.VALUE(lhs), C.VALUE(rhs), C.ID(op)))
+	result := C.protected_rb_num_coerce_bin(C.VALUE(lhs), C.VALUE(rhs), C.ID(op))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbNumCoerceBit calls `rb_num_coerce_bit` in C
@@ -5927,7 +6426,9 @@ func RbNumCoerceBin(lhs VALUE, rhs VALUE, op ID) VALUE {
 //
 //	VALUE rb_num_coerce_bit(VALUE lhs, VALUE rhs, ID op)
 func RbNumCoerceBit(lhs VALUE, rhs VALUE, op ID) VALUE {
-	return VALUE(C.rb_num_coerce_bit(C.VALUE(lhs), C.VALUE(rhs), C.ID(op)))
+	result := C.protected_rb_num_coerce_bit(C.VALUE(lhs), C.VALUE(rhs), C.ID(op))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbNumCoerceCmp calls `rb_num_coerce_cmp` in C
@@ -5936,7 +6437,9 @@ func RbNumCoerceBit(lhs VALUE, rhs VALUE, op ID) VALUE {
 //
 //	VALUE rb_num_coerce_cmp(VALUE lhs, VALUE rhs, ID op)
 func RbNumCoerceCmp(lhs VALUE, rhs VALUE, op ID) VALUE {
-	return VALUE(C.rb_num_coerce_cmp(C.VALUE(lhs), C.VALUE(rhs), C.ID(op)))
+	result := C.protected_rb_num_coerce_cmp(C.VALUE(lhs), C.VALUE(rhs), C.ID(op))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbNumCoerceRelop calls `rb_num_coerce_relop` in C
@@ -5945,7 +6448,9 @@ func RbNumCoerceCmp(lhs VALUE, rhs VALUE, op ID) VALUE {
 //
 //	VALUE rb_num_coerce_relop(VALUE lhs, VALUE rhs, ID op)
 func RbNumCoerceRelop(lhs VALUE, rhs VALUE, op ID) VALUE {
-	return VALUE(C.rb_num_coerce_relop(C.VALUE(lhs), C.VALUE(rhs), C.ID(op)))
+	result := C.protected_rb_num_coerce_relop(C.VALUE(lhs), C.VALUE(rhs), C.ID(op))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbNumZerodiv calls `rb_num_zerodiv` in C
@@ -5954,7 +6459,8 @@ func RbNumCoerceRelop(lhs VALUE, rhs VALUE, op ID) VALUE {
 //
 //	void rb_num_zerodiv(void)
 func RbNumZerodiv() {
-	C.rb_num_zerodiv()
+	result := C.protected_rb_num_zerodiv()
+	checkJump(result.state)
 }
 
 // RbObjAlloc calls `rb_obj_alloc` in C
@@ -5963,7 +6469,9 @@ func RbNumZerodiv() {
 //
 //	VALUE rb_obj_alloc(VALUE klass)
 func RbObjAlloc(klass VALUE) VALUE {
-	return VALUE(C.rb_obj_alloc(C.VALUE(klass)))
+	result := C.protected_rb_obj_alloc(C.VALUE(klass))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjAsString calls `rb_obj_as_string` in C
@@ -5972,7 +6480,9 @@ func RbObjAlloc(klass VALUE) VALUE {
 //
 //	VALUE rb_obj_as_string(VALUE obj)
 func RbObjAsString(obj VALUE) VALUE {
-	return VALUE(C.rb_obj_as_string(C.VALUE(obj)))
+	result := C.protected_rb_obj_as_string(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjCallInit calls `rb_obj_call_init` in C
@@ -5982,7 +6492,8 @@ func RbObjAsString(obj VALUE) VALUE {
 //	void rb_obj_call_init(VALUE obj, int argc, const VALUE *argv)
 func RbObjCallInit(obj VALUE, argc int, argv *VALUE) {
 	var cArgv C.VALUE
-	C.rb_obj_call_init(C.VALUE(obj), C.int(argc), &cArgv)
+	result := C.protected_rb_obj_call_init(C.VALUE(obj), C.int(argc), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
 }
 
@@ -5993,7 +6504,8 @@ func RbObjCallInit(obj VALUE, argc int, argv *VALUE) {
 //	void rb_obj_call_init_kw(VALUE, int, const VALUE*, int)
 func RbObjCallInitKw(arg1 VALUE, arg2 int, arg3 *VALUE, arg4 int) {
 	var cArg3 C.VALUE
-	C.rb_obj_call_init_kw(C.VALUE(arg1), C.int(arg2), &cArg3, C.int(arg4))
+	result := C.protected_rb_obj_call_init_kw(C.VALUE(arg1), C.int(arg2), &cArg3, C.int(arg4))
+	checkJump(result.state)
 	*arg3 = VALUE(cArg3)
 }
 
@@ -6021,7 +6533,9 @@ func RbObjClassname(obj VALUE) string {
 //
 //	VALUE rb_obj_clone(VALUE obj)
 func RbObjClone(obj VALUE) VALUE {
-	return VALUE(C.rb_obj_clone(C.VALUE(obj)))
+	result := C.protected_rb_obj_clone(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjDup calls `rb_obj_dup` in C
@@ -6030,7 +6544,9 @@ func RbObjClone(obj VALUE) VALUE {
 //
 //	VALUE rb_obj_dup(VALUE obj)
 func RbObjDup(obj VALUE) VALUE {
-	return VALUE(C.rb_obj_dup(C.VALUE(obj)))
+	result := C.protected_rb_obj_dup(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjFreeze calls `rb_obj_freeze` in C
@@ -6039,7 +6555,9 @@ func RbObjDup(obj VALUE) VALUE {
 //
 //	VALUE rb_obj_freeze(VALUE obj)
 func RbObjFreeze(obj VALUE) VALUE {
-	return VALUE(C.rb_obj_freeze(C.VALUE(obj)))
+	result := C.protected_rb_obj_freeze(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjFreezeInline calls `rb_obj_freeze_inline` in C
@@ -6057,7 +6575,9 @@ func RbObjFreezeInline(obj VALUE) {
 //
 //	VALUE rb_obj_frozen_p(VALUE obj)
 func RbObjFrozenP(obj VALUE) VALUE {
-	return VALUE(C.rb_obj_frozen_p(C.VALUE(obj)))
+	result := C.protected_rb_obj_frozen_p(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjHide calls `rb_obj_hide` in C
@@ -6075,7 +6595,9 @@ func RbObjHide(obj VALUE) VALUE {
 //
 //	VALUE rb_obj_id(VALUE obj)
 func RbObjId(obj VALUE) VALUE {
-	return VALUE(C.rb_obj_id(C.VALUE(obj)))
+	result := C.protected_rb_obj_id(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjInitCopy calls `rb_obj_init_copy` in C
@@ -6084,7 +6606,9 @@ func RbObjId(obj VALUE) VALUE {
 //
 //	VALUE rb_obj_init_copy(VALUE src, VALUE dst)
 func RbObjInitCopy(src VALUE, dst VALUE) VALUE {
-	return VALUE(C.rb_obj_init_copy(C.VALUE(src), C.VALUE(dst)))
+	result := C.protected_rb_obj_init_copy(C.VALUE(src), C.VALUE(dst))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjInstanceEval calls `rb_obj_instance_eval` in C
@@ -6094,9 +6618,10 @@ func RbObjInitCopy(src VALUE, dst VALUE) VALUE {
 //	VALUE rb_obj_instance_eval(int argc, const VALUE *argv, VALUE recv)
 func RbObjInstanceEval(argc int, argv *VALUE, recv VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_obj_instance_eval(C.int(argc), &cArgv, C.VALUE(recv)))
+	result := C.protected_rb_obj_instance_eval(C.int(argc), &cArgv, C.VALUE(recv))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbObjInstanceExec calls `rb_obj_instance_exec` in C
@@ -6106,9 +6631,10 @@ func RbObjInstanceEval(argc int, argv *VALUE, recv VALUE) VALUE {
 //	VALUE rb_obj_instance_exec(int argc, const VALUE *argv, VALUE recv)
 func RbObjInstanceExec(argc int, argv *VALUE, recv VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_obj_instance_exec(C.int(argc), &cArgv, C.VALUE(recv)))
+	result := C.protected_rb_obj_instance_exec(C.int(argc), &cArgv, C.VALUE(recv))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbObjInstanceVariables calls `rb_obj_instance_variables` in C
@@ -6117,7 +6643,9 @@ func RbObjInstanceExec(argc int, argv *VALUE, recv VALUE) VALUE {
 //
 //	VALUE rb_obj_instance_variables(VALUE obj)
 func RbObjInstanceVariables(obj VALUE) VALUE {
-	return VALUE(C.rb_obj_instance_variables(C.VALUE(obj)))
+	result := C.protected_rb_obj_instance_variables(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjIsFiber calls `rb_obj_is_fiber` in C
@@ -6171,7 +6699,9 @@ func RbObjIsProc(recv VALUE) VALUE {
 //
 //	VALUE rb_obj_method(VALUE recv, VALUE mid)
 func RbObjMethod(recv VALUE, mid VALUE) VALUE {
-	return VALUE(C.rb_obj_method(C.VALUE(recv), C.VALUE(mid)))
+	result := C.protected_rb_obj_method(C.VALUE(recv), C.VALUE(mid))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjMethodArity calls `rb_obj_method_arity` in C
@@ -6180,7 +6710,9 @@ func RbObjMethod(recv VALUE, mid VALUE) VALUE {
 //
 //	int rb_obj_method_arity(VALUE obj, ID mid)
 func RbObjMethodArity(obj VALUE, mid ID) int {
-	return int(C.rb_obj_method_arity(C.VALUE(obj), C.ID(mid)))
+	result := C.protected_rb_obj_method_arity(C.VALUE(obj), C.ID(mid))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbObjRemoveInstanceVariable calls `rb_obj_remove_instance_variable` in C
@@ -6189,7 +6721,9 @@ func RbObjMethodArity(obj VALUE, mid ID) int {
 //
 //	VALUE rb_obj_remove_instance_variable(VALUE obj, VALUE name)
 func RbObjRemoveInstanceVariable(obj VALUE, name VALUE) VALUE {
-	return VALUE(C.rb_obj_remove_instance_variable(C.VALUE(obj), C.VALUE(name)))
+	result := C.protected_rb_obj_remove_instance_variable(C.VALUE(obj), C.VALUE(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbObjRespondTo calls `rb_obj_respond_to` in C
@@ -6198,7 +6732,9 @@ func RbObjRemoveInstanceVariable(obj VALUE, name VALUE) VALUE {
 //
 //	int rb_obj_respond_to(VALUE obj, ID mid, int private_p)
 func RbObjRespondTo(obj VALUE, mid ID, private_p int) int {
-	return int(C.rb_obj_respond_to(C.VALUE(obj), C.ID(mid), C.int(private_p)))
+	result := C.protected_rb_obj_respond_to(C.VALUE(obj), C.ID(mid), C.int(private_p))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbObjReveal calls `rb_obj_reveal` in C
@@ -6226,9 +6762,10 @@ func RbObjSetup(obj VALUE, klass VALUE, t VALUE) VALUE {
 //	VALUE rb_obj_singleton_methods(int argc, const VALUE *argv, VALUE obj)
 func RbObjSingletonMethods(argc int, argv *VALUE, obj VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_obj_singleton_methods(C.int(argc), &cArgv, C.VALUE(obj)))
+	result := C.protected_rb_obj_singleton_methods(C.int(argc), &cArgv, C.VALUE(obj))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbObjWbUnprotect calls `rb_obj_wb_unprotect` in C
@@ -6285,7 +6822,8 @@ func RbOrigErrnoPtr() *Int {
 //
 //	void rb_out_of_int(long num)
 func RbOutOfInt(num Long) {
-	C.rb_out_of_int(C.long(num))
+	result := C.protected_rb_out_of_int(C.long(num))
+	checkJump(result.state)
 }
 
 // RbP calls `rb_p` in C
@@ -6294,7 +6832,8 @@ func RbOutOfInt(num Long) {
 //
 //	void rb_p(VALUE obj)
 func RbP(obj VALUE) {
-	C.rb_p(C.VALUE(obj))
+	result := C.protected_rb_p(C.VALUE(obj))
+	checkJump(result.state)
 }
 
 // RbPath2Class calls `rb_path2class` in C
@@ -6306,7 +6845,9 @@ func RbPath2Class(path string) VALUE {
 	char, clean := string2Char(path)
 	defer clean()
 
-	return VALUE(C.rb_path2class(char))
+	result := C.protected_rb_path2class(char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbPathToClass calls `rb_path_to_class` in C
@@ -6315,7 +6856,9 @@ func RbPath2Class(path string) VALUE {
 //
 //	VALUE rb_path_to_class(VALUE path)
 func RbPathToClass(path VALUE) VALUE {
-	return VALUE(C.rb_path_to_class(C.VALUE(path)))
+	result := C.protected_rb_path_to_class(C.VALUE(path))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbPipe calls `rb_pipe` in C
@@ -6336,7 +6879,8 @@ func RbPipe(pipes *int) int {
 //
 //	void rb_prepend_module(VALUE klass, VALUE module)
 func RbPrependModule(klass VALUE, module VALUE) {
-	C.rb_prepend_module(C.VALUE(klass), C.VALUE(module))
+	result := C.protected_rb_prepend_module(C.VALUE(klass), C.VALUE(module))
+	checkJump(result.state)
 }
 
 // RbProcArity calls `rb_proc_arity` in C
@@ -6345,7 +6889,9 @@ func RbPrependModule(klass VALUE, module VALUE) {
 //
 //	int rb_proc_arity(VALUE recv)
 func RbProcArity(recv VALUE) int {
-	return int(C.rb_proc_arity(C.VALUE(recv)))
+	result := C.protected_rb_proc_arity(C.VALUE(recv))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbProcCall calls `rb_proc_call` in C
@@ -6354,7 +6900,9 @@ func RbProcArity(recv VALUE) int {
 //
 //	VALUE rb_proc_call(VALUE recv, VALUE args)
 func RbProcCall(recv VALUE, args VALUE) VALUE {
-	return VALUE(C.rb_proc_call(C.VALUE(recv), C.VALUE(args)))
+	result := C.protected_rb_proc_call(C.VALUE(recv), C.VALUE(args))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbProcCallKw calls `rb_proc_call_kw` in C
@@ -6363,7 +6911,9 @@ func RbProcCall(recv VALUE, args VALUE) VALUE {
 //
 //	VALUE rb_proc_call_kw(VALUE recv, VALUE args, int kw_splat)
 func RbProcCallKw(recv VALUE, args VALUE, kw_splat int) VALUE {
-	return VALUE(C.rb_proc_call_kw(C.VALUE(recv), C.VALUE(args), C.int(kw_splat)))
+	result := C.protected_rb_proc_call_kw(C.VALUE(recv), C.VALUE(args), C.int(kw_splat))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbProcCallWithBlock calls `rb_proc_call_with_block` in C
@@ -6373,9 +6923,10 @@ func RbProcCallKw(recv VALUE, args VALUE, kw_splat int) VALUE {
 //	VALUE rb_proc_call_with_block(VALUE recv, int argc, const VALUE *argv, VALUE proc)
 func RbProcCallWithBlock(recv VALUE, argc int, argv *VALUE, proc VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_proc_call_with_block(C.VALUE(recv), C.int(argc), &cArgv, C.VALUE(proc)))
+	result := C.protected_rb_proc_call_with_block(C.VALUE(recv), C.int(argc), &cArgv, C.VALUE(proc))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbProcCallWithBlockKw calls `rb_proc_call_with_block_kw` in C
@@ -6385,9 +6936,10 @@ func RbProcCallWithBlock(recv VALUE, argc int, argv *VALUE, proc VALUE) VALUE {
 //	VALUE rb_proc_call_with_block_kw(VALUE recv, int argc, const VALUE *argv, VALUE proc, int kw_splat)
 func RbProcCallWithBlockKw(recv VALUE, argc int, argv *VALUE, proc VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_proc_call_with_block_kw(C.VALUE(recv), C.int(argc), &cArgv, C.VALUE(proc), C.int(kw_splat)))
+	result := C.protected_rb_proc_call_with_block_kw(C.VALUE(recv), C.int(argc), &cArgv, C.VALUE(proc), C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbProcExec calls `rb_proc_exec` in C
@@ -6417,7 +6969,9 @@ func RbProcLambdaP(recv VALUE) VALUE {
 //
 //	VALUE rb_proc_new(rb_block_call_func_t func, VALUE callback_arg)
 func RbProcNew(fun RbBlockCallFuncT, callback_arg VALUE) VALUE {
-	return VALUE(C.rb_proc_new(C.rb_block_call_func_t(fun), C.VALUE(callback_arg)))
+	result := C.protected_rb_proc_new(toCBlockPointer(fun), C.VALUE(callback_arg))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbProcTimes calls `rb_proc_times` in C
@@ -6426,7 +6980,9 @@ func RbProcNew(fun RbBlockCallFuncT, callback_arg VALUE) VALUE {
 //
 //	VALUE rb_proc_times(VALUE _)
 func RbProcTimes(arg VALUE) VALUE {
-	return VALUE(C.rb_proc_times(C.VALUE(arg)))
+	result := C.protected_rb_proc_times(C.VALUE(arg))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbProcessStatusWait calls `rb_process_status_wait` in C
@@ -6435,7 +6991,9 @@ func RbProcTimes(arg VALUE) VALUE {
 //
 //	VALUE rb_process_status_wait(pid_t pid, int flags)
 func RbProcessStatusWait(pid PidT, flags int) VALUE {
-	return VALUE(C.rb_process_status_wait(C.pid_t(pid), C.int(flags)))
+	result := C.protected_rb_process_status_wait(C.pid_t(pid), C.int(flags))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbProtect calls `rb_protect` in C
@@ -6445,7 +7003,7 @@ func RbProcessStatusWait(pid PidT, flags int) VALUE {
 //	VALUE rb_protect(VALUE (*func)(VALUE args), VALUE args, int *state)
 func RbProtect(arg1 unsafe.Pointer, args VALUE, state *int) VALUE {
 	var cState C.int
-	ret := VALUE(C.rb_protect(toCFunctionPointer(arg1), C.VALUE(args), &cState))
+	ret := VALUE(C.rb_protect(toCCallbackPointer(arg1, 0), C.VALUE(args), &cState))
 	*state = int(cState)
 	return ret
 }
@@ -6518,10 +7076,11 @@ func RbRandomUlongLimited(rnd VALUE, limit uint) uint {
 func RbRangeBegLen(r VALUE, begp *Long, lenp *Long, len Long, err int) VALUE {
 	var cBegp C.long
 	var cLenp C.long
-	ret := VALUE(C.rb_range_beg_len(C.VALUE(r), &cBegp, &cLenp, C.long(len), C.int(err)))
+	result := C.protected_rb_range_beg_len(C.VALUE(r), &cBegp, &cLenp, C.long(len), C.int(err))
+	checkJump(result.state)
 	*begp = Long(cBegp)
 	*lenp = Long(cLenp)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbRangeNew calls `rb_range_new` in C
@@ -6530,7 +7089,9 @@ func RbRangeBegLen(r VALUE, begp *Long, lenp *Long, len Long, err int) VALUE {
 //
 //	VALUE rb_range_new(VALUE beg, VALUE end, int excl)
 func RbRangeNew(beg VALUE, end VALUE, excl int) VALUE {
-	return VALUE(C.rb_range_new(C.VALUE(beg), C.VALUE(end), C.int(excl)))
+	result := C.protected_rb_range_new(C.VALUE(beg), C.VALUE(end), C.int(excl))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRangeValues calls `rb_range_values` in C
@@ -6542,11 +7103,12 @@ func RbRangeValues(r VALUE, begp *VALUE, endp *VALUE, exclp *int) int {
 	var cBegp C.VALUE
 	var cEndp C.VALUE
 	var cExclp C.int
-	ret := int(C.rb_range_values(C.VALUE(r), &cBegp, &cEndp, &cExclp))
+	result := C.protected_rb_range_values(C.VALUE(r), &cBegp, &cEndp, &cExclp)
+	checkJump(result.state)
 	*begp = VALUE(cBegp)
 	*endp = VALUE(cEndp)
 	*exclp = int(cExclp)
-	return ret
+	return int(result.ret)
 }
 
 // RbRationalDen calls `rb_rational_den` in C
@@ -6555,7 +7117,9 @@ func RbRangeValues(r VALUE, begp *VALUE, endp *VALUE, exclp *int) int {
 //
 //	VALUE rb_rational_den(VALUE rat)
 func RbRationalDen(rat VALUE) VALUE {
-	return VALUE(C.rb_rational_den(C.VALUE(rat)))
+	result := C.protected_rb_rational_den(C.VALUE(rat))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRationalNew calls `rb_rational_new` in C
@@ -6564,7 +7128,9 @@ func RbRationalDen(rat VALUE) VALUE {
 //
 //	VALUE rb_rational_new(VALUE num, VALUE den)
 func RbRationalNew(num VALUE, den VALUE) VALUE {
-	return VALUE(C.rb_rational_new(C.VALUE(num), C.VALUE(den)))
+	result := C.protected_rb_rational_new(C.VALUE(num), C.VALUE(den))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRationalNum calls `rb_rational_num` in C
@@ -6573,7 +7139,9 @@ func RbRationalNew(num VALUE, den VALUE) VALUE {
 //
 //	VALUE rb_rational_num(VALUE rat)
 func RbRationalNum(rat VALUE) VALUE {
-	return VALUE(C.rb_rational_num(C.VALUE(rat)))
+	result := C.protected_rb_rational_num(C.VALUE(rat))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRationalRaw calls `rb_rational_raw` in C
@@ -6582,7 +7150,9 @@ func RbRationalNum(rat VALUE) VALUE {
 //
 //	VALUE rb_rational_raw(VALUE num, VALUE den)
 func RbRationalRaw(num VALUE, den VALUE) VALUE {
-	return VALUE(C.rb_rational_raw(C.VALUE(num), C.VALUE(den)))
+	result := C.protected_rb_rational_raw(C.VALUE(num), C.VALUE(den))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbReadwriteSysFail calls `rb_readwrite_sys_fail` in C
@@ -6594,7 +7164,8 @@ func RbReadwriteSysFail(waiting RbIoWaitReadwrite, msg string) {
 	char, clean := string2Char(msg)
 	defer clean()
 
-	C.rb_readwrite_sys_fail(C.enum_rb_io_wait_readwrite(waiting), char)
+	result := C.protected_rb_readwrite_sys_fail(C.enum_rb_io_wait_readwrite(waiting), char)
+	checkJump(result.state)
 }
 
 // RbReadwriteSyserrFail calls `rb_readwrite_syserr_fail` in C
@@ -6606,7 +7177,8 @@ func RbReadwriteSyserrFail(waiting RbIoWaitReadwrite, err int, msg string) {
 	char, clean := string2Char(msg)
 	defer clean()
 
-	C.rb_readwrite_syserr_fail(C.enum_rb_io_wait_readwrite(waiting), C.int(err), char)
+	result := C.protected_rb_readwrite_syserr_fail(C.enum_rb_io_wait_readwrite(waiting), C.int(err), char)
+	checkJump(result.state)
 }
 
 // RbRefinementNew calls `rb_refinement_new` in C
@@ -6633,7 +7205,9 @@ func RbRegAlloc() VALUE {
 //
 //	int rb_reg_backref_number(VALUE match, VALUE backref)
 func RbRegBackrefNumber(match VALUE, backref VALUE) int {
-	return int(C.rb_reg_backref_number(C.VALUE(match), C.VALUE(backref)))
+	result := C.protected_rb_reg_backref_number(C.VALUE(match), C.VALUE(backref))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbRegInitStr calls `rb_reg_init_str` in C
@@ -6642,7 +7216,9 @@ func RbRegBackrefNumber(match VALUE, backref VALUE) int {
 //
 //	VALUE rb_reg_init_str(VALUE re, VALUE s, int options)
 func RbRegInitStr(re VALUE, s VALUE, options int) VALUE {
-	return VALUE(C.rb_reg_init_str(C.VALUE(re), C.VALUE(s), C.int(options)))
+	result := C.protected_rb_reg_init_str(C.VALUE(re), C.VALUE(s), C.int(options))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegLastMatch calls `rb_reg_last_match` in C
@@ -6651,7 +7227,9 @@ func RbRegInitStr(re VALUE, s VALUE, options int) VALUE {
 //
 //	VALUE rb_reg_last_match(VALUE md)
 func RbRegLastMatch(md VALUE) VALUE {
-	return VALUE(C.rb_reg_last_match(C.VALUE(md)))
+	result := C.protected_rb_reg_last_match(C.VALUE(md))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegMatch calls `rb_reg_match` in C
@@ -6660,7 +7238,9 @@ func RbRegLastMatch(md VALUE) VALUE {
 //
 //	VALUE rb_reg_match(VALUE re, VALUE str)
 func RbRegMatch(re VALUE, str VALUE) VALUE {
-	return VALUE(C.rb_reg_match(C.VALUE(re), C.VALUE(str)))
+	result := C.protected_rb_reg_match(C.VALUE(re), C.VALUE(str))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegMatch2 calls `rb_reg_match2` in C
@@ -6669,7 +7249,9 @@ func RbRegMatch(re VALUE, str VALUE) VALUE {
 //
 //	VALUE rb_reg_match2(VALUE re)
 func RbRegMatch2(re VALUE) VALUE {
-	return VALUE(C.rb_reg_match2(C.VALUE(re)))
+	result := C.protected_rb_reg_match2(C.VALUE(re))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegMatchLast calls `rb_reg_match_last` in C
@@ -6678,7 +7260,9 @@ func RbRegMatch2(re VALUE) VALUE {
 //
 //	VALUE rb_reg_match_last(VALUE md)
 func RbRegMatchLast(md VALUE) VALUE {
-	return VALUE(C.rb_reg_match_last(C.VALUE(md)))
+	result := C.protected_rb_reg_match_last(C.VALUE(md))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegMatchPost calls `rb_reg_match_post` in C
@@ -6687,7 +7271,9 @@ func RbRegMatchLast(md VALUE) VALUE {
 //
 //	VALUE rb_reg_match_post(VALUE md)
 func RbRegMatchPost(md VALUE) VALUE {
-	return VALUE(C.rb_reg_match_post(C.VALUE(md)))
+	result := C.protected_rb_reg_match_post(C.VALUE(md))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegMatchPre calls `rb_reg_match_pre` in C
@@ -6696,7 +7282,9 @@ func RbRegMatchPost(md VALUE) VALUE {
 //
 //	VALUE rb_reg_match_pre(VALUE md)
 func RbRegMatchPre(md VALUE) VALUE {
-	return VALUE(C.rb_reg_match_pre(C.VALUE(md)))
+	result := C.protected_rb_reg_match_pre(C.VALUE(md))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegNew calls `rb_reg_new` in C
@@ -6708,7 +7296,9 @@ func RbRegNew(src string, len Long, opts int) VALUE {
 	char, clean := string2Char(src)
 	defer clean()
 
-	return VALUE(C.rb_reg_new(char, C.long(len), C.int(opts)))
+	result := C.protected_rb_reg_new(char, C.long(len), C.int(opts))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegNewStr calls `rb_reg_new_str` in C
@@ -6717,7 +7307,9 @@ func RbRegNew(src string, len Long, opts int) VALUE {
 //
 //	VALUE rb_reg_new_str(VALUE src, int opts)
 func RbRegNewStr(src VALUE, opts int) VALUE {
-	return VALUE(C.rb_reg_new_str(C.VALUE(src), C.int(opts)))
+	result := C.protected_rb_reg_new_str(C.VALUE(src), C.int(opts))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegNthDefined calls `rb_reg_nth_defined` in C
@@ -6726,7 +7318,9 @@ func RbRegNewStr(src VALUE, opts int) VALUE {
 //
 //	VALUE rb_reg_nth_defined(int n, VALUE md)
 func RbRegNthDefined(n int, md VALUE) VALUE {
-	return VALUE(C.rb_reg_nth_defined(C.int(n), C.VALUE(md)))
+	result := C.protected_rb_reg_nth_defined(C.int(n), C.VALUE(md))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegNthMatch calls `rb_reg_nth_match` in C
@@ -6735,7 +7329,9 @@ func RbRegNthDefined(n int, md VALUE) VALUE {
 //
 //	VALUE rb_reg_nth_match(int n, VALUE md)
 func RbRegNthMatch(n int, md VALUE) VALUE {
-	return VALUE(C.rb_reg_nth_match(C.int(n), C.VALUE(md)))
+	result := C.protected_rb_reg_nth_match(C.int(n), C.VALUE(md))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRegOptions calls `rb_reg_options` in C
@@ -6744,7 +7340,9 @@ func RbRegNthMatch(n int, md VALUE) VALUE {
 //
 //	int rb_reg_options(VALUE re)
 func RbRegOptions(re VALUE) int {
-	return int(C.rb_reg_options(C.VALUE(re)))
+	result := C.protected_rb_reg_options(C.VALUE(re))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbRemoveEventHook calls `rb_remove_event_hook` in C
@@ -6765,7 +7363,8 @@ func RbRemoveMethod(klass VALUE, name string) {
 	char, clean := string2Char(name)
 	defer clean()
 
-	C.rb_remove_method(C.VALUE(klass), char)
+	result := C.protected_rb_remove_method(C.VALUE(klass), char)
+	checkJump(result.state)
 }
 
 // RbRemoveMethodId calls `rb_remove_method_id` in C
@@ -6774,7 +7373,8 @@ func RbRemoveMethod(klass VALUE, name string) {
 //
 //	void rb_remove_method_id(VALUE klass, ID mid)
 func RbRemoveMethodId(klass VALUE, mid ID) {
-	C.rb_remove_method_id(C.VALUE(klass), C.ID(mid))
+	result := C.protected_rb_remove_method_id(C.VALUE(klass), C.ID(mid))
+	checkJump(result.state)
 }
 
 // RbRequire calls `rb_require` in C
@@ -6786,7 +7386,9 @@ func RbRequire(feature string) VALUE {
 	char, clean := string2Char(feature)
 	defer clean()
 
-	return VALUE(C.rb_require(char))
+	result := C.protected_rb_require(char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRequireString calls `rb_require_string` in C
@@ -6795,7 +7397,9 @@ func RbRequire(feature string) VALUE {
 //
 //	VALUE rb_require_string(VALUE feature)
 func RbRequireString(feature VALUE) VALUE {
-	return VALUE(C.rb_require_string(C.VALUE(feature)))
+	result := C.protected_rb_require_string(C.VALUE(feature))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbRescue calls `rb_rescue` in C
@@ -6804,7 +7408,9 @@ func RbRequireString(feature VALUE) VALUE {
 //
 //	VALUE rb_rescue(VALUE (*b_proc)(VALUE), VALUE data1, VALUE (*r_proc)(VALUE, VALUE), VALUE data2)
 func RbRescue(arg1 unsafe.Pointer, data1 VALUE, arg3 unsafe.Pointer, data2 VALUE) VALUE {
-	return VALUE(C.rb_rescue(toCFunctionPointer(arg1), C.VALUE(data1), toCFunctionPointer(arg3), C.VALUE(data2)))
+	result := C.protected_rb_rescue(toCCallbackPointer(arg1, 0), C.VALUE(data1), toCCallbackPointer(arg3, 1), C.VALUE(data2))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbReservedFdP calls `rb_reserved_fd_p` in C
@@ -6831,7 +7437,9 @@ func RbResetRandomSeed() {
 //
 //	int rb_respond_to(VALUE obj, ID mid)
 func RbRespondTo(obj VALUE, mid ID) int {
-	return int(C.rb_respond_to(C.VALUE(obj), C.ID(mid)))
+	result := C.protected_rb_respond_to(C.VALUE(obj), C.ID(mid))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbRubyDebugPtr calls `rb_ruby_debug_ptr` in C
@@ -7026,7 +7634,9 @@ func RbScanArgsVarIdx(fmt string) int {
 //
 //	_Bool rb_set_add(VALUE set, VALUE element)
 func RbSetAdd(set VALUE, element VALUE) Bool {
-	return Bool(C.rb_set_add(C.VALUE(set), C.VALUE(element)))
+	result := C.protected_rb_set_add(C.VALUE(set), C.VALUE(element))
+	checkJump(result.state)
+	return Bool(result.ret)
 }
 
 // RbSetClassPath calls `rb_set_class_path` in C
@@ -7038,7 +7648,8 @@ func RbSetClassPath(klass VALUE, space VALUE, name string) {
 	char, clean := string2Char(name)
 	defer clean()
 
-	C.rb_set_class_path(C.VALUE(klass), C.VALUE(space), char)
+	result := C.protected_rb_set_class_path(C.VALUE(klass), C.VALUE(space), char)
+	checkJump(result.state)
 }
 
 // RbSetClassPathString calls `rb_set_class_path_string` in C
@@ -7047,7 +7658,8 @@ func RbSetClassPath(klass VALUE, space VALUE, name string) {
 //
 //	void rb_set_class_path_string(VALUE klass, VALUE space, VALUE name)
 func RbSetClassPathString(klass VALUE, space VALUE, name VALUE) {
-	C.rb_set_class_path_string(C.VALUE(klass), C.VALUE(space), C.VALUE(name))
+	result := C.protected_rb_set_class_path_string(C.VALUE(klass), C.VALUE(space), C.VALUE(name))
+	checkJump(result.state)
 }
 
 // RbSetClear calls `rb_set_clear` in C
@@ -7056,7 +7668,9 @@ func RbSetClassPathString(klass VALUE, space VALUE, name VALUE) {
 //
 //	VALUE rb_set_clear(VALUE set)
 func RbSetClear(set VALUE) VALUE {
-	return VALUE(C.rb_set_clear(C.VALUE(set)))
+	result := C.protected_rb_set_clear(C.VALUE(set))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbSetDelete calls `rb_set_delete` in C
@@ -7065,7 +7679,9 @@ func RbSetClear(set VALUE) VALUE {
 //
 //	_Bool rb_set_delete(VALUE set, VALUE element)
 func RbSetDelete(set VALUE, element VALUE) Bool {
-	return Bool(C.rb_set_delete(C.VALUE(set), C.VALUE(element)))
+	result := C.protected_rb_set_delete(C.VALUE(set), C.VALUE(element))
+	checkJump(result.state)
+	return Bool(result.ret)
 }
 
 // RbSetEndProc calls `rb_set_end_proc` in C
@@ -7092,7 +7708,8 @@ func RbSetErrinfo(err VALUE) {
 //
 //	void rb_set_foreach(VALUE set, int (*func)(VALUE element, VALUE arg), VALUE arg)
 func RbSetForeach(set VALUE, arg2 unsafe.Pointer, arg VALUE) {
-	C.rb_set_foreach(C.VALUE(set), toCFunctionPointer(arg2), C.VALUE(arg))
+	result := C.protected_rb_set_foreach(C.VALUE(set), registerGoFunction(arg2, aritySetForeach), C.VALUE(arg))
+	checkJump(result.state)
 }
 
 // RbSetLookup calls `rb_set_lookup` in C
@@ -7101,7 +7718,9 @@ func RbSetForeach(set VALUE, arg2 unsafe.Pointer, arg VALUE) {
 //
 //	_Bool rb_set_lookup(VALUE set, VALUE element)
 func RbSetLookup(set VALUE, element VALUE) Bool {
-	return Bool(C.rb_set_lookup(C.VALUE(set), C.VALUE(element)))
+	result := C.protected_rb_set_lookup(C.VALUE(set), C.VALUE(element))
+	checkJump(result.state)
+	return Bool(result.ret)
 }
 
 // RbSetNew calls `rb_set_new` in C
@@ -7137,7 +7756,9 @@ func RbSetSize(set VALUE) SizeT {
 //
 //	VALUE rb_singleton_class(VALUE obj)
 func RbSingletonClass(obj VALUE) VALUE {
-	return VALUE(C.rb_singleton_class(C.VALUE(obj)))
+	result := C.protected_rb_singleton_class(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbSingletonClassAttached calls `rb_singleton_class_attached` in C
@@ -7146,7 +7767,8 @@ func RbSingletonClass(obj VALUE) VALUE {
 //
 //	void rb_singleton_class_attached(VALUE klass, VALUE obj)
 func RbSingletonClassAttached(klass VALUE, obj VALUE) {
-	C.rb_singleton_class_attached(C.VALUE(klass), C.VALUE(obj))
+	result := C.protected_rb_singleton_class_attached(C.VALUE(klass), C.VALUE(obj))
+	checkJump(result.state)
 }
 
 // RbSingletonClassClone calls `rb_singleton_class_clone` in C
@@ -7155,7 +7777,9 @@ func RbSingletonClassAttached(klass VALUE, obj VALUE) {
 //
 //	VALUE rb_singleton_class_clone(VALUE obj)
 func RbSingletonClassClone(obj VALUE) VALUE {
-	return VALUE(C.rb_singleton_class_clone(C.VALUE(obj)))
+	result := C.protected_rb_singleton_class_clone(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbSourcefile calls `rb_sourcefile` in C
@@ -7696,7 +8320,9 @@ func RbStValuesCheck(table *StTable, values *StDataT, size StIndexT, never StDat
 //
 //	VALUE rb_str2inum(VALUE str, int base)
 func RbStr2Inum(str VALUE, base int) VALUE {
-	return VALUE(C.rb_str2inum(C.VALUE(str), C.int(base)))
+	result := C.protected_rb_str2inum(C.VALUE(str), C.int(base))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrAppend calls `rb_str_append` in C
@@ -7705,7 +8331,9 @@ func RbStr2Inum(str VALUE, base int) VALUE {
 //
 //	VALUE rb_str_append(VALUE dst, VALUE src)
 func RbStrAppend(dst VALUE, src VALUE) VALUE {
-	return VALUE(C.rb_str_append(C.VALUE(dst), C.VALUE(src)))
+	result := C.protected_rb_str_append(C.VALUE(dst), C.VALUE(src))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrBufAppend calls `rb_str_buf_append` in C
@@ -7714,7 +8342,9 @@ func RbStrAppend(dst VALUE, src VALUE) VALUE {
 //
 //	VALUE rb_str_buf_append(VALUE dst, VALUE src)
 func RbStrBufAppend(dst VALUE, src VALUE) VALUE {
-	return VALUE(C.rb_str_buf_append(C.VALUE(dst), C.VALUE(src)))
+	result := C.protected_rb_str_buf_append(C.VALUE(dst), C.VALUE(src))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrBufCat calls `rb_str_buf_cat` in C
@@ -7726,7 +8356,9 @@ func RbStrBufCat(arg1 VALUE, arg2 string, arg3 Long) VALUE {
 	char, clean := string2Char(arg2)
 	defer clean()
 
-	return VALUE(C.rb_str_buf_cat(C.VALUE(arg1), char, C.long(arg3)))
+	result := C.protected_rb_str_buf_cat(C.VALUE(arg1), char, C.long(arg3))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrBufCat2 calls `rb_str_buf_cat2` in C
@@ -7738,7 +8370,9 @@ func RbStrBufCat2(arg1 VALUE, arg2 string) VALUE {
 	char, clean := string2Char(arg2)
 	defer clean()
 
-	return VALUE(C.rb_str_buf_cat2(C.VALUE(arg1), char))
+	result := C.protected_rb_str_buf_cat2(C.VALUE(arg1), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrBufCatAscii calls `rb_str_buf_cat_ascii` in C
@@ -7750,7 +8384,9 @@ func RbStrBufCatAscii(dst VALUE, src string) VALUE {
 	char, clean := string2Char(src)
 	defer clean()
 
-	return VALUE(C.rb_str_buf_cat_ascii(C.VALUE(dst), char))
+	result := C.protected_rb_str_buf_cat_ascii(C.VALUE(dst), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrBufNew calls `rb_str_buf_new` in C
@@ -7771,7 +8407,9 @@ func RbStrBufNewCstr(ptr string) VALUE {
 	char, clean := string2Char(ptr)
 	defer clean()
 
-	return VALUE(C.rb_str_buf_new_cstr(char))
+	result := C.protected_rb_str_buf_new_cstr(char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrCapacity calls `rb_str_capacity` in C
@@ -7792,7 +8430,9 @@ func RbStrCat(dst VALUE, src string, srclen Long) VALUE {
 	char, clean := string2Char(src)
 	defer clean()
 
-	return VALUE(C.rb_str_cat(C.VALUE(dst), char, C.long(srclen)))
+	result := C.protected_rb_str_cat(C.VALUE(dst), char, C.long(srclen))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrCat2 calls `rb_str_cat2` in C
@@ -7804,7 +8444,9 @@ func RbStrCat2(arg1 VALUE, arg2 string) VALUE {
 	char, clean := string2Char(arg2)
 	defer clean()
 
-	return VALUE(C.rb_str_cat2(C.VALUE(arg1), char))
+	result := C.protected_rb_str_cat2(C.VALUE(arg1), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrCatCstr calls `rb_str_cat_cstr` in C
@@ -7816,7 +8458,9 @@ func RbStrCatCstr(dst VALUE, src string) VALUE {
 	char, clean := string2Char(src)
 	defer clean()
 
-	return VALUE(C.rb_str_cat_cstr(C.VALUE(dst), char))
+	result := C.protected_rb_str_cat_cstr(C.VALUE(dst), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrCmp calls `rb_str_cmp` in C
@@ -7825,7 +8469,9 @@ func RbStrCatCstr(dst VALUE, src string) VALUE {
 //
 //	int rb_str_cmp(VALUE lhs, VALUE rhs)
 func RbStrCmp(lhs VALUE, rhs VALUE) int {
-	return int(C.rb_str_cmp(C.VALUE(lhs), C.VALUE(rhs)))
+	result := C.protected_rb_str_cmp(C.VALUE(lhs), C.VALUE(rhs))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbStrComparable calls `rb_str_comparable` in C
@@ -7843,7 +8489,9 @@ func RbStrComparable(str1 VALUE, str2 VALUE) int {
 //
 //	VALUE rb_str_concat(VALUE dst, VALUE src)
 func RbStrConcat(dst VALUE, src VALUE) VALUE {
-	return VALUE(C.rb_str_concat(C.VALUE(dst), C.VALUE(src)))
+	result := C.protected_rb_str_concat(C.VALUE(dst), C.VALUE(src))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrDropBytes calls `rb_str_drop_bytes` in C
@@ -7852,7 +8500,9 @@ func RbStrConcat(dst VALUE, src VALUE) VALUE {
 //
 //	VALUE rb_str_drop_bytes(VALUE str, long len)
 func RbStrDropBytes(str VALUE, len Long) VALUE {
-	return VALUE(C.rb_str_drop_bytes(C.VALUE(str), C.long(len)))
+	result := C.protected_rb_str_drop_bytes(C.VALUE(str), C.long(len))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrDump calls `rb_str_dump` in C
@@ -7861,7 +8511,9 @@ func RbStrDropBytes(str VALUE, len Long) VALUE {
 //
 //	VALUE rb_str_dump(VALUE str)
 func RbStrDump(str VALUE) VALUE {
-	return VALUE(C.rb_str_dump(C.VALUE(str)))
+	result := C.protected_rb_str_dump(C.VALUE(str))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrDup calls `rb_str_dup` in C
@@ -7870,7 +8522,9 @@ func RbStrDump(str VALUE) VALUE {
 //
 //	VALUE rb_str_dup(VALUE str)
 func RbStrDup(str VALUE) VALUE {
-	return VALUE(C.rb_str_dup(C.VALUE(str)))
+	result := C.protected_rb_str_dup(C.VALUE(str))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrDupFrozen calls `rb_str_dup_frozen` in C
@@ -7879,7 +8533,9 @@ func RbStrDup(str VALUE) VALUE {
 //
 //	VALUE rb_str_dup_frozen(VALUE)
 func RbStrDupFrozen(arg1 VALUE) VALUE {
-	return VALUE(C.rb_str_dup_frozen(C.VALUE(arg1)))
+	result := C.protected_rb_str_dup_frozen(C.VALUE(arg1))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrEllipsize calls `rb_str_ellipsize` in C
@@ -7888,7 +8544,9 @@ func RbStrDupFrozen(arg1 VALUE) VALUE {
 //
 //	VALUE rb_str_ellipsize(VALUE str, long len)
 func RbStrEllipsize(str VALUE, len Long) VALUE {
-	return VALUE(C.rb_str_ellipsize(C.VALUE(str), C.long(len)))
+	result := C.protected_rb_str_ellipsize(C.VALUE(str), C.long(len))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrEncodeOspath calls `rb_str_encode_ospath` in C
@@ -7897,7 +8555,9 @@ func RbStrEllipsize(str VALUE, len Long) VALUE {
 //
 //	VALUE rb_str_encode_ospath(VALUE path)
 func RbStrEncodeOspath(path VALUE) VALUE {
-	return VALUE(C.rb_str_encode_ospath(C.VALUE(path)))
+	result := C.protected_rb_str_encode_ospath(C.VALUE(path))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrEqual calls `rb_str_equal` in C
@@ -7906,7 +8566,9 @@ func RbStrEncodeOspath(path VALUE) VALUE {
 //
 //	VALUE rb_str_equal(VALUE str1, VALUE str2)
 func RbStrEqual(str1 VALUE, str2 VALUE) VALUE {
-	return VALUE(C.rb_str_equal(C.VALUE(str1), C.VALUE(str2)))
+	result := C.protected_rb_str_equal(C.VALUE(str1), C.VALUE(str2))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrExport calls `rb_str_export` in C
@@ -7934,9 +8596,10 @@ func RbStrExportLocale(obj VALUE) VALUE {
 //	VALUE rb_str_format(int argc, const VALUE *argv, VALUE fmt)
 func RbStrFormat(argc int, argv *VALUE, fmt VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_str_format(C.int(argc), &cArgv, C.VALUE(fmt)))
+	result := C.protected_rb_str_format(C.int(argc), &cArgv, C.VALUE(fmt))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbStrFree calls `rb_str_free` in C
@@ -7981,7 +8644,9 @@ func RbStrHashCmp(str1 VALUE, str2 VALUE) int {
 //
 //	VALUE rb_str_inspect(VALUE str)
 func RbStrInspect(str VALUE) VALUE {
-	return VALUE(C.rb_str_inspect(C.VALUE(str)))
+	result := C.protected_rb_str_inspect(C.VALUE(str))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrIntern calls `rb_str_intern` in C
@@ -7990,7 +8655,9 @@ func RbStrInspect(str VALUE) VALUE {
 //
 //	VALUE rb_str_intern(VALUE str)
 func RbStrIntern(str VALUE) VALUE {
-	return VALUE(C.rb_str_intern(C.VALUE(str)))
+	result := C.protected_rb_str_intern(C.VALUE(str))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrLength calls `rb_str_length` in C
@@ -7999,7 +8666,9 @@ func RbStrIntern(str VALUE) VALUE {
 //
 //	VALUE rb_str_length(VALUE)
 func RbStrLength(arg1 VALUE) VALUE {
-	return VALUE(C.rb_str_length(C.VALUE(arg1)))
+	result := C.protected_rb_str_length(C.VALUE(arg1))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrLocktmp calls `rb_str_locktmp` in C
@@ -8017,7 +8686,8 @@ func RbStrLocktmp(str VALUE) VALUE {
 //
 //	void rb_str_modify(VALUE str)
 func RbStrModify(str VALUE) {
-	C.rb_str_modify(C.VALUE(str))
+	result := C.protected_rb_str_modify(C.VALUE(str))
+	checkJump(result.state)
 }
 
 // RbStrModifyExpand calls `rb_str_modify_expand` in C
@@ -8026,7 +8696,8 @@ func RbStrModify(str VALUE) {
 //
 //	void rb_str_modify_expand(VALUE str, long capa)
 func RbStrModifyExpand(str VALUE, capa Long) {
-	C.rb_str_modify_expand(C.VALUE(str), C.long(capa))
+	result := C.protected_rb_str_modify_expand(C.VALUE(str), C.long(capa))
+	checkJump(result.state)
 }
 
 // RbStrNew calls `rb_str_new` in C
@@ -8101,7 +8772,9 @@ func RbStrNewWithClass(obj VALUE, ptr string, len Long) VALUE {
 //
 //	long rb_str_offset(VALUE str, long pos)
 func RbStrOffset(str VALUE, pos Long) Long {
-	return Long(C.rb_str_offset(C.VALUE(str), C.long(pos)))
+	result := C.protected_rb_str_offset(C.VALUE(str), C.long(pos))
+	checkJump(result.state)
+	return Long(result.ret)
 }
 
 // RbStrPlus calls `rb_str_plus` in C
@@ -8110,7 +8783,9 @@ func RbStrOffset(str VALUE, pos Long) Long {
 //
 //	VALUE rb_str_plus(VALUE lhs, VALUE rhs)
 func RbStrPlus(lhs VALUE, rhs VALUE) VALUE {
-	return VALUE(C.rb_str_plus(C.VALUE(lhs), C.VALUE(rhs)))
+	result := C.protected_rb_str_plus(C.VALUE(lhs), C.VALUE(rhs))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrReplace calls `rb_str_replace` in C
@@ -8119,7 +8794,9 @@ func RbStrPlus(lhs VALUE, rhs VALUE) VALUE {
 //
 //	VALUE rb_str_replace(VALUE dst, VALUE src)
 func RbStrReplace(dst VALUE, src VALUE) VALUE {
-	return VALUE(C.rb_str_replace(C.VALUE(dst), C.VALUE(src)))
+	result := C.protected_rb_str_replace(C.VALUE(dst), C.VALUE(src))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrResize calls `rb_str_resize` in C
@@ -8128,7 +8805,9 @@ func RbStrReplace(dst VALUE, src VALUE) VALUE {
 //
 //	VALUE rb_str_resize(VALUE str, long len)
 func RbStrResize(str VALUE, len Long) VALUE {
-	return VALUE(C.rb_str_resize(C.VALUE(str), C.long(len)))
+	result := C.protected_rb_str_resize(C.VALUE(str), C.long(len))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrResurrect calls `rb_str_resurrect` in C
@@ -8137,7 +8816,9 @@ func RbStrResize(str VALUE, len Long) VALUE {
 //
 //	VALUE rb_str_resurrect(VALUE str)
 func RbStrResurrect(str VALUE) VALUE {
-	return VALUE(C.rb_str_resurrect(C.VALUE(str)))
+	result := C.protected_rb_str_resurrect(C.VALUE(str))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrScrub calls `rb_str_scrub` in C
@@ -8146,7 +8827,9 @@ func RbStrResurrect(str VALUE) VALUE {
 //
 //	VALUE rb_str_scrub(VALUE str, VALUE repl)
 func RbStrScrub(str VALUE, repl VALUE) VALUE {
-	return VALUE(C.rb_str_scrub(C.VALUE(str), C.VALUE(repl)))
+	result := C.protected_rb_str_scrub(C.VALUE(str), C.VALUE(repl))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrSetLen calls `rb_str_set_len` in C
@@ -8155,7 +8838,8 @@ func RbStrScrub(str VALUE, repl VALUE) VALUE {
 //
 //	void rb_str_set_len(VALUE str, long len)
 func RbStrSetLen(str VALUE, len Long) {
-	C.rb_str_set_len(C.VALUE(str), C.long(len))
+	result := C.protected_rb_str_set_len(C.VALUE(str), C.long(len))
+	checkJump(result.state)
 }
 
 // RbStrSharedReplace calls `rb_str_shared_replace` in C
@@ -8164,7 +8848,8 @@ func RbStrSetLen(str VALUE, len Long) {
 //
 //	void rb_str_shared_replace(VALUE dst, VALUE src)
 func RbStrSharedReplace(dst VALUE, src VALUE) {
-	C.rb_str_shared_replace(C.VALUE(dst), C.VALUE(src))
+	result := C.protected_rb_str_shared_replace(C.VALUE(dst), C.VALUE(src))
+	checkJump(result.state)
 }
 
 // RbStrSplit calls `rb_str_split` in C
@@ -8176,7 +8861,9 @@ func RbStrSplit(str VALUE, delim string) VALUE {
 	char, clean := string2Char(delim)
 	defer clean()
 
-	return VALUE(C.rb_str_split(C.VALUE(str), char))
+	result := C.protected_rb_str_split(C.VALUE(str), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrStrlen calls `rb_str_strlen` in C
@@ -8194,7 +8881,9 @@ func RbStrStrlen(str VALUE) Long {
 //
 //	long rb_str_sublen(VALUE str, long pos)
 func RbStrSublen(str VALUE, pos Long) Long {
-	return Long(C.rb_str_sublen(C.VALUE(str), C.long(pos)))
+	result := C.protected_rb_str_sublen(C.VALUE(str), C.long(pos))
+	checkJump(result.state)
+	return Long(result.ret)
 }
 
 // RbStrSubpos calls `rb_str_subpos` in C
@@ -8204,9 +8893,10 @@ func RbStrSublen(str VALUE, pos Long) Long {
 //	char *rb_str_subpos(VALUE str, long beg, long *len)
 func RbStrSubpos(str VALUE, beg Long, len *Long) string {
 	var cLen C.long
-	ret := char2String(C.rb_str_subpos(C.VALUE(str), C.long(beg), &cLen))
+	result := C.protected_rb_str_subpos(C.VALUE(str), C.long(beg), &cLen)
+	checkJump(result.state)
 	*len = Long(cLen)
-	return ret
+	return char2String(result.ret)
 }
 
 // RbStrSubseq calls `rb_str_subseq` in C
@@ -8215,7 +8905,9 @@ func RbStrSubpos(str VALUE, beg Long, len *Long) string {
 //
 //	VALUE rb_str_subseq(VALUE str, long beg, long len)
 func RbStrSubseq(str VALUE, beg Long, len Long) VALUE {
-	return VALUE(C.rb_str_subseq(C.VALUE(str), C.long(beg), C.long(len)))
+	result := C.protected_rb_str_subseq(C.VALUE(str), C.long(beg), C.long(len))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrSubstr calls `rb_str_substr` in C
@@ -8224,7 +8916,9 @@ func RbStrSubseq(str VALUE, beg Long, len Long) VALUE {
 //
 //	VALUE rb_str_substr(VALUE str, long beg, long len)
 func RbStrSubstr(str VALUE, beg Long, len Long) VALUE {
-	return VALUE(C.rb_str_substr(C.VALUE(str), C.long(beg), C.long(len)))
+	result := C.protected_rb_str_substr(C.VALUE(str), C.long(beg), C.long(len))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrSucc calls `rb_str_succ` in C
@@ -8233,7 +8927,9 @@ func RbStrSubstr(str VALUE, beg Long, len Long) VALUE {
 //
 //	VALUE rb_str_succ(VALUE orig)
 func RbStrSucc(orig VALUE) VALUE {
-	return VALUE(C.rb_str_succ(C.VALUE(orig)))
+	result := C.protected_rb_str_succ(C.VALUE(orig))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrTimes calls `rb_str_times` in C
@@ -8242,7 +8938,9 @@ func RbStrSucc(orig VALUE) VALUE {
 //
 //	VALUE rb_str_times(VALUE str, VALUE num)
 func RbStrTimes(str VALUE, num VALUE) VALUE {
-	return VALUE(C.rb_str_times(C.VALUE(str), C.VALUE(num)))
+	result := C.protected_rb_str_times(C.VALUE(str), C.VALUE(num))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrTmpNew calls `rb_str_tmp_new` in C
@@ -8260,7 +8958,9 @@ func RbStrTmpNew(len Long) VALUE {
 //
 //	double rb_str_to_dbl(VALUE str, int mode)
 func RbStrToDbl(str VALUE, mode int) Double {
-	return Double(C.rb_str_to_dbl(C.VALUE(str), C.int(mode)))
+	result := C.protected_rb_str_to_dbl(C.VALUE(str), C.int(mode))
+	checkJump(result.state)
+	return Double(result.ret)
 }
 
 // RbStrToInternedStr calls `rb_str_to_interned_str` in C
@@ -8269,7 +8969,9 @@ func RbStrToDbl(str VALUE, mode int) Double {
 //
 //	VALUE rb_str_to_interned_str(VALUE str)
 func RbStrToInternedStr(str VALUE) VALUE {
-	return VALUE(C.rb_str_to_interned_str(C.VALUE(str)))
+	result := C.protected_rb_str_to_interned_str(C.VALUE(str))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrToInum calls `rb_str_to_inum` in C
@@ -8278,7 +8980,9 @@ func RbStrToInternedStr(str VALUE) VALUE {
 //
 //	VALUE rb_str_to_inum(VALUE str, int base, int badcheck)
 func RbStrToInum(str VALUE, base int, badcheck int) VALUE {
-	return VALUE(C.rb_str_to_inum(C.VALUE(str), C.int(base), C.int(badcheck)))
+	result := C.protected_rb_str_to_inum(C.VALUE(str), C.int(base), C.int(badcheck))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrToStr calls `rb_str_to_str` in C
@@ -8287,7 +8991,9 @@ func RbStrToInum(str VALUE, base int, badcheck int) VALUE {
 //
 //	VALUE rb_str_to_str(VALUE obj)
 func RbStrToStr(obj VALUE) VALUE {
-	return VALUE(C.rb_str_to_str(C.VALUE(obj)))
+	result := C.protected_rb_str_to_str(C.VALUE(obj))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStrUnlocktmp calls `rb_str_unlocktmp` in C
@@ -8305,7 +9011,8 @@ func RbStrUnlocktmp(str VALUE) VALUE {
 //
 //	void rb_str_update(VALUE dst, long beg, long len, VALUE src)
 func RbStrUpdate(dst VALUE, beg Long, len Long, src VALUE) {
-	C.rb_str_update(C.VALUE(dst), C.long(beg), C.long(len), C.VALUE(src))
+	result := C.protected_rb_str_update(C.VALUE(dst), C.long(beg), C.long(len), C.VALUE(src))
+	checkJump(result.state)
 }
 
 // RbStringValue calls `rb_string_value` in C
@@ -8315,9 +9022,10 @@ func RbStrUpdate(dst VALUE, beg Long, len Long, src VALUE) {
 //	VALUE rb_string_value(volatile VALUE *ptr)
 func RbStringValue(ptr *VALUE) VALUE {
 	var cPtr C.VALUE
-	ret := VALUE(C.rb_string_value(&cPtr))
+	result := C.protected_rb_string_value(&cPtr)
+	checkJump(result.state)
 	*ptr = VALUE(cPtr)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbStringValueCstr calls `rb_string_value_cstr` in C
@@ -8327,9 +9035,10 @@ func RbStringValue(ptr *VALUE) VALUE {
 //	char *rb_string_value_cstr(volatile VALUE *ptr)
 func RbStringValueCstr(ptr *VALUE) string {
 	var cPtr C.VALUE
-	ret := char2String(C.rb_string_value_cstr(&cPtr))
+	result := C.protected_rb_string_value_cstr(&cPtr)
+	checkJump(result.state)
 	*ptr = VALUE(cPtr)
-	return ret
+	return char2String(result.ret)
 }
 
 // RbStringValuePtr calls `rb_string_value_ptr` in C
@@ -8339,9 +9048,10 @@ func RbStringValueCstr(ptr *VALUE) string {
 //	char *rb_string_value_ptr(volatile VALUE *ptr)
 func RbStringValuePtr(ptr *VALUE) string {
 	var cPtr C.VALUE
-	ret := char2String(C.rb_string_value_ptr(&cPtr))
+	result := C.protected_rb_string_value_ptr(&cPtr)
+	checkJump(result.state)
 	*ptr = VALUE(cPtr)
-	return ret
+	return char2String(result.ret)
 }
 
 // RbStructAlloc calls `rb_struct_alloc` in C
@@ -8350,7 +9060,9 @@ func RbStringValuePtr(ptr *VALUE) string {
 //
 //	VALUE rb_struct_alloc(VALUE klass, VALUE values)
 func RbStructAlloc(klass VALUE, values VALUE) VALUE {
-	return VALUE(C.rb_struct_alloc(C.VALUE(klass), C.VALUE(values)))
+	result := C.protected_rb_struct_alloc(C.VALUE(klass), C.VALUE(values))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStructAllocNoinit calls `rb_struct_alloc_noinit` in C
@@ -8368,7 +9080,9 @@ func RbStructAllocNoinit(klass VALUE) VALUE {
 //
 //	VALUE rb_struct_aref(VALUE st, VALUE k)
 func RbStructAref(st VALUE, k VALUE) VALUE {
-	return VALUE(C.rb_struct_aref(C.VALUE(st), C.VALUE(k)))
+	result := C.protected_rb_struct_aref(C.VALUE(st), C.VALUE(k))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStructAset calls `rb_struct_aset` in C
@@ -8377,7 +9091,9 @@ func RbStructAref(st VALUE, k VALUE) VALUE {
 //
 //	VALUE rb_struct_aset(VALUE st, VALUE k, VALUE v)
 func RbStructAset(st VALUE, k VALUE, v VALUE) VALUE {
-	return VALUE(C.rb_struct_aset(C.VALUE(st), C.VALUE(k), C.VALUE(v)))
+	result := C.protected_rb_struct_aset(C.VALUE(st), C.VALUE(k), C.VALUE(v))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStructGetmember calls `rb_struct_getmember` in C
@@ -8386,7 +9102,9 @@ func RbStructAset(st VALUE, k VALUE, v VALUE) VALUE {
 //
 //	VALUE rb_struct_getmember(VALUE self, ID key)
 func RbStructGetmember(self VALUE, key ID) VALUE {
-	return VALUE(C.rb_struct_getmember(C.VALUE(self), C.ID(key)))
+	result := C.protected_rb_struct_getmember(C.VALUE(self), C.ID(key))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStructInitialize calls `rb_struct_initialize` in C
@@ -8395,7 +9113,9 @@ func RbStructGetmember(self VALUE, key ID) VALUE {
 //
 //	VALUE rb_struct_initialize(VALUE self, VALUE values)
 func RbStructInitialize(self VALUE, values VALUE) VALUE {
-	return VALUE(C.rb_struct_initialize(C.VALUE(self), C.VALUE(values)))
+	result := C.protected_rb_struct_initialize(C.VALUE(self), C.VALUE(values))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStructMembers calls `rb_struct_members` in C
@@ -8404,7 +9124,9 @@ func RbStructInitialize(self VALUE, values VALUE) VALUE {
 //
 //	VALUE rb_struct_members(VALUE self)
 func RbStructMembers(self VALUE) VALUE {
-	return VALUE(C.rb_struct_members(C.VALUE(self)))
+	result := C.protected_rb_struct_members(C.VALUE(self))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStructSMembers calls `rb_struct_s_members` in C
@@ -8413,7 +9135,9 @@ func RbStructMembers(self VALUE) VALUE {
 //
 //	VALUE rb_struct_s_members(VALUE klass)
 func RbStructSMembers(klass VALUE) VALUE {
-	return VALUE(C.rb_struct_s_members(C.VALUE(klass)))
+	result := C.protected_rb_struct_s_members(C.VALUE(klass))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbStructSize calls `rb_struct_size` in C
@@ -8422,7 +9146,9 @@ func RbStructSMembers(klass VALUE) VALUE {
 //
 //	VALUE rb_struct_size(VALUE st)
 func RbStructSize(st VALUE) VALUE {
-	return VALUE(C.rb_struct_size(C.VALUE(st)))
+	result := C.protected_rb_struct_size(C.VALUE(st))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbSym2Id calls `rb_sym2id` in C
@@ -8458,7 +9184,9 @@ func RbSymAllSymbols() VALUE {
 //
 //	VALUE rb_sym_to_s(VALUE sym)
 func RbSymToS(sym VALUE) VALUE {
-	return VALUE(C.rb_sym_to_s(C.VALUE(sym)))
+	result := C.protected_rb_sym_to_s(C.VALUE(sym))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbSymnameP calls `rb_symname_p` in C
@@ -8482,7 +9210,8 @@ func RbSysFail(msg string) {
 	char, clean := string2Char(msg)
 	defer clean()
 
-	C.rb_sys_fail(char)
+	result := C.protected_rb_sys_fail(char)
+	checkJump(result.state)
 }
 
 // RbSysFailStr calls `rb_sys_fail_str` in C
@@ -8491,7 +9220,8 @@ func RbSysFail(msg string) {
 //
 //	void rb_sys_fail_str(VALUE msg)
 func RbSysFailStr(msg VALUE) {
-	C.rb_sys_fail_str(C.VALUE(msg))
+	result := C.protected_rb_sys_fail_str(C.VALUE(msg))
+	checkJump(result.state)
 }
 
 // RbSyserrFail calls `rb_syserr_fail` in C
@@ -8503,7 +9233,8 @@ func RbSyserrFail(err int, msg string) {
 	char, clean := string2Char(msg)
 	defer clean()
 
-	C.rb_syserr_fail(C.int(err), char)
+	result := C.protected_rb_syserr_fail(C.int(err), char)
+	checkJump(result.state)
 }
 
 // RbSyserrFailStr calls `rb_syserr_fail_str` in C
@@ -8512,7 +9243,8 @@ func RbSyserrFail(err int, msg string) {
 //
 //	void rb_syserr_fail_str(int err, VALUE msg)
 func RbSyserrFailStr(err int, msg VALUE) {
-	C.rb_syserr_fail_str(C.int(err), C.VALUE(msg))
+	result := C.protected_rb_syserr_fail_str(C.int(err), C.VALUE(msg))
+	checkJump(result.state)
 }
 
 // RbSyserrNew calls `rb_syserr_new` in C
@@ -8524,7 +9256,9 @@ func RbSyserrNew(err int, msg string) VALUE {
 	char, clean := string2Char(msg)
 	defer clean()
 
-	return VALUE(C.rb_syserr_new(C.int(err), char))
+	result := C.protected_rb_syserr_new(C.int(err), char)
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbSyserrNewStr calls `rb_syserr_new_str` in C
@@ -8533,7 +9267,9 @@ func RbSyserrNew(err int, msg string) VALUE {
 //
 //	VALUE rb_syserr_new_str(int n, VALUE arg)
 func RbSyserrNewStr(n int, arg VALUE) VALUE {
-	return VALUE(C.rb_syserr_new_str(C.int(n), C.VALUE(arg)))
+	result := C.protected_rb_syserr_new_str(C.int(n), C.VALUE(arg))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbSyswait calls `rb_syswait` in C
@@ -8578,7 +9314,8 @@ func RbThreadAtforkBeforeExec() {
 //
 //	void rb_thread_check_ints(void)
 func RbThreadCheckInts() {
-	C.rb_thread_check_ints()
+	result := C.protected_rb_thread_check_ints()
+	checkJump(result.state)
 }
 
 // RbThreadCreate calls `rb_thread_create` in C
@@ -8641,7 +9378,9 @@ func RbThreadFdWritable(fd int) int {
 //
 //	int rb_thread_interrupted(VALUE thval)
 func RbThreadInterrupted(thval VALUE) int {
-	return int(C.rb_thread_interrupted(C.VALUE(thval)))
+	result := C.protected_rb_thread_interrupted(C.VALUE(thval))
+	checkJump(result.state)
+	return int(result.ret)
 }
 
 // RbThreadKill calls `rb_thread_kill` in C
@@ -8650,7 +9389,9 @@ func RbThreadInterrupted(thval VALUE) int {
 //
 //	VALUE rb_thread_kill(VALUE thread)
 func RbThreadKill(thread VALUE) VALUE {
-	return VALUE(C.rb_thread_kill(C.VALUE(thread)))
+	result := C.protected_rb_thread_kill(C.VALUE(thread))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbThreadLocalAref calls `rb_thread_local_aref` in C
@@ -8686,7 +9427,9 @@ func RbThreadMain() VALUE {
 //
 //	VALUE rb_thread_run(VALUE thread)
 func RbThreadRun(thread VALUE) VALUE {
-	return VALUE(C.rb_thread_run(C.VALUE(thread)))
+	result := C.protected_rb_thread_run(C.VALUE(thread))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbThreadSchedule calls `rb_thread_schedule` in C
@@ -8704,7 +9447,8 @@ func RbThreadSchedule() {
 //
 //	void rb_thread_sleep(int sec)
 func RbThreadSleep(sec int) {
-	C.rb_thread_sleep(C.int(sec))
+	result := C.protected_rb_thread_sleep(C.int(sec))
+	checkJump(result.state)
 }
 
 // RbThreadSleepDeadly calls `rb_thread_sleep_deadly` in C
@@ -8713,7 +9457,8 @@ func RbThreadSleep(sec int) {
 //
 //	void rb_thread_sleep_deadly(void)
 func RbThreadSleepDeadly() {
-	C.rb_thread_sleep_deadly()
+	result := C.protected_rb_thread_sleep_deadly()
+	checkJump(result.state)
 }
 
 // RbThreadSleepForever calls `rb_thread_sleep_forever` in C
@@ -8722,7 +9467,8 @@ func RbThreadSleepDeadly() {
 //
 //	void rb_thread_sleep_forever(void)
 func RbThreadSleepForever() {
-	C.rb_thread_sleep_forever()
+	result := C.protected_rb_thread_sleep_forever()
+	checkJump(result.state)
 }
 
 // RbThreadStop calls `rb_thread_stop` in C
@@ -8731,7 +9477,9 @@ func RbThreadSleepForever() {
 //
 //	VALUE rb_thread_stop(void)
 func RbThreadStop() VALUE {
-	return VALUE(C.rb_thread_stop())
+	result := C.protected_rb_thread_stop()
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbThreadWaitFd calls `rb_thread_wait_fd` in C
@@ -8749,7 +9497,8 @@ func RbThreadWaitFd(fd int) int {
 //
 //	void rb_thread_wait_for(struct timeval time)
 func RbThreadWaitFor(time Timeval) {
-	C.rb_thread_wait_for(C.struct_timeval(time))
+	result := C.protected_rb_thread_wait_for(C.struct_timeval(time))
+	checkJump(result.state)
 }
 
 // RbThreadWakeup calls `rb_thread_wakeup` in C
@@ -8758,7 +9507,9 @@ func RbThreadWaitFor(time Timeval) {
 //
 //	VALUE rb_thread_wakeup(VALUE thread)
 func RbThreadWakeup(thread VALUE) VALUE {
-	return VALUE(C.rb_thread_wakeup(C.VALUE(thread)))
+	result := C.protected_rb_thread_wakeup(C.VALUE(thread))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbThreadWakeupAlive calls `rb_thread_wakeup_alive` in C
@@ -8767,7 +9518,9 @@ func RbThreadWakeup(thread VALUE) VALUE {
 //
 //	VALUE rb_thread_wakeup_alive(VALUE thread)
 func RbThreadWakeupAlive(thread VALUE) VALUE {
-	return VALUE(C.rb_thread_wakeup_alive(C.VALUE(thread)))
+	result := C.protected_rb_thread_wakeup_alive(C.VALUE(thread))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbThrow calls `rb_throw` in C
@@ -8779,7 +9532,8 @@ func RbThrow(tag string, val VALUE) {
 	char, clean := string2Char(tag)
 	defer clean()
 
-	C.rb_throw(char, C.VALUE(val))
+	result := C.protected_rb_throw(char, C.VALUE(val))
+	checkJump(result.state)
 }
 
 // RbThrowObj calls `rb_throw_obj` in C
@@ -8788,7 +9542,8 @@ func RbThrow(tag string, val VALUE) {
 //
 //	void rb_throw_obj(VALUE tag, VALUE val)
 func RbThrowObj(tag VALUE, val VALUE) {
-	C.rb_throw_obj(C.VALUE(tag), C.VALUE(val))
+	result := C.protected_rb_throw_obj(C.VALUE(tag), C.VALUE(val))
+	checkJump(result.state)
 }
 
 // RbTimeInterval calls `rb_time_interval` in C
@@ -8797,7 +9552,9 @@ func RbThrowObj(tag VALUE, val VALUE) {
 //
 //	struct timeval rb_time_interval(VALUE num)
 func RbTimeInterval(num VALUE) Timeval {
-	return Timeval(C.rb_time_interval(C.VALUE(num)))
+	result := C.protected_rb_time_interval(C.VALUE(num))
+	checkJump(result.state)
+	return Timeval(result.ret)
 }
 
 // RbTimeNanoNew calls `rb_time_nano_new` in C
@@ -8824,7 +9581,9 @@ func RbTimeNew(sec TimeT, usec Long) VALUE {
 //
 //	VALUE rb_time_num_new(VALUE timev, VALUE off)
 func RbTimeNumNew(timev VALUE, off VALUE) VALUE {
-	return VALUE(C.rb_time_num_new(C.VALUE(timev), C.VALUE(off)))
+	result := C.protected_rb_time_num_new(C.VALUE(timev), C.VALUE(off))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbTimeTimespec calls `rb_time_timespec` in C
@@ -8833,7 +9592,9 @@ func RbTimeNumNew(timev VALUE, off VALUE) VALUE {
 //
 //	struct timespec rb_time_timespec(VALUE time)
 func RbTimeTimespec(time VALUE) Timespec {
-	return Timespec(C.rb_time_timespec(C.VALUE(time)))
+	result := C.protected_rb_time_timespec(C.VALUE(time))
+	checkJump(result.state)
+	return Timespec(result.ret)
 }
 
 // RbTimeTimespecInterval calls `rb_time_timespec_interval` in C
@@ -8842,7 +9603,9 @@ func RbTimeTimespec(time VALUE) Timespec {
 //
 //	struct timespec rb_time_timespec_interval(VALUE num)
 func RbTimeTimespecInterval(num VALUE) Timespec {
-	return Timespec(C.rb_time_timespec_interval(C.VALUE(num)))
+	result := C.protected_rb_time_timespec_interval(C.VALUE(num))
+	checkJump(result.state)
+	return Timespec(result.ret)
 }
 
 // RbTimeTimespecNew calls `rb_time_timespec_new` in C
@@ -8863,7 +9626,9 @@ func RbTimeTimespecNew(ts *Timespec, offset int) VALUE {
 //
 //	struct timeval rb_time_timeval(VALUE time)
 func RbTimeTimeval(time VALUE) Timeval {
-	return Timeval(C.rb_time_timeval(C.VALUE(time)))
+	result := C.protected_rb_time_timeval(C.VALUE(time))
+	checkJump(result.state)
+	return Timeval(result.ret)
 }
 
 // RbTimeUtcOffset calls `rb_time_utc_offset` in C
@@ -8872,7 +9637,9 @@ func RbTimeTimeval(time VALUE) Timeval {
 //
 //	VALUE rb_time_utc_offset(VALUE time)
 func RbTimeUtcOffset(time VALUE) VALUE {
-	return VALUE(C.rb_time_utc_offset(C.VALUE(time)))
+	result := C.protected_rb_time_utc_offset(C.VALUE(time))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbTimespecNow calls `rb_timespec_now` in C
@@ -8892,7 +9659,9 @@ func RbTimespecNow(ts *Timespec) {
 //
 //	VALUE rb_to_float(VALUE val)
 func RbToFloat(val VALUE) VALUE {
-	return VALUE(C.rb_to_float(C.VALUE(val)))
+	result := C.protected_rb_to_float(C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbToId calls `rb_to_id` in C
@@ -8901,7 +9670,9 @@ func RbToFloat(val VALUE) VALUE {
 //
 //	ID rb_to_id(VALUE str)
 func RbToId(str VALUE) ID {
-	return ID(C.rb_to_id(C.VALUE(str)))
+	result := C.protected_rb_to_id(C.VALUE(str))
+	checkJump(result.state)
+	return ID(result.ret)
 }
 
 // RbToInt calls `rb_to_int` in C
@@ -8910,7 +9681,9 @@ func RbToId(str VALUE) ID {
 //
 //	VALUE rb_to_int(VALUE val)
 func RbToInt(val VALUE) VALUE {
-	return VALUE(C.rb_to_int(C.VALUE(val)))
+	result := C.protected_rb_to_int(C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbToSymbol calls `rb_to_symbol` in C
@@ -8919,7 +9692,9 @@ func RbToInt(val VALUE) VALUE {
 //
 //	VALUE rb_to_symbol(VALUE name)
 func RbToSymbol(name VALUE) VALUE {
-	return VALUE(C.rb_to_symbol(C.VALUE(name)))
+	result := C.protected_rb_to_symbol(C.VALUE(name))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbTolower calls `rb_tolower` in C
@@ -9035,7 +9810,8 @@ func RbUlong2NumInline(v uint) VALUE {
 //
 //	void rb_undef(VALUE mod, ID mid)
 func RbUndef(mod VALUE, mid ID) {
-	C.rb_undef(C.VALUE(mod), C.ID(mid))
+	result := C.protected_rb_undef(C.VALUE(mod), C.ID(mid))
+	checkJump(result.state)
 }
 
 // RbUndefAllocFunc calls `rb_undef_alloc_func` in C
@@ -9056,7 +9832,8 @@ func RbUndefMethod(klass VALUE, name string) {
 	char, clean := string2Char(name)
 	defer clean()
 
-	C.rb_undef_method(C.VALUE(klass), char)
+	result := C.protected_rb_undef_method(C.VALUE(klass), char)
+	checkJump(result.state)
 }
 
 // RbUnexpectedType calls `rb_unexpected_type` in C
@@ -9065,7 +9842,8 @@ func RbUndefMethod(klass VALUE, name string) {
 //
 //	void rb_unexpected_type(VALUE self, int t)
 func RbUnexpectedType(self VALUE, t int) {
-	C.rb_unexpected_type(C.VALUE(self), C.int(t))
+	result := C.protected_rb_unexpected_type(C.VALUE(self), C.int(t))
+	checkJump(result.state)
 }
 
 // RbUpdateMaxFd calls `rb_update_max_fd` in C
@@ -9200,7 +9978,9 @@ func RbWriteError2(str string, len Long) {
 //
 //	VALUE rb_yield(VALUE val)
 func RbYield(val VALUE) VALUE {
-	return VALUE(C.rb_yield(C.VALUE(val)))
+	result := C.protected_rb_yield(C.VALUE(val))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbYieldBlock calls `rb_yield_block` in C
@@ -9210,9 +9990,10 @@ func RbYield(val VALUE) VALUE {
 //	VALUE rb_yield_block(VALUE yielded_arg, VALUE callback_arg, int argc, const VALUE *argv, VALUE blockarg)
 func RbYieldBlock(yielded_arg VALUE, callback_arg VALUE, argc int, argv *VALUE, blockarg VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_yield_block(C.VALUE(yielded_arg), C.VALUE(callback_arg), C.int(argc), &cArgv, C.VALUE(blockarg)))
+	result := C.protected_rb_yield_block(C.VALUE(yielded_arg), C.VALUE(callback_arg), C.int(argc), &cArgv, C.VALUE(blockarg))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbYieldSplat calls `rb_yield_splat` in C
@@ -9221,7 +10002,9 @@ func RbYieldBlock(yielded_arg VALUE, callback_arg VALUE, argc int, argv *VALUE, 
 //
 //	VALUE rb_yield_splat(VALUE ary)
 func RbYieldSplat(ary VALUE) VALUE {
-	return VALUE(C.rb_yield_splat(C.VALUE(ary)))
+	result := C.protected_rb_yield_splat(C.VALUE(ary))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbYieldSplatKw calls `rb_yield_splat_kw` in C
@@ -9230,7 +10013,9 @@ func RbYieldSplat(ary VALUE) VALUE {
 //
 //	VALUE rb_yield_splat_kw(VALUE ary, int kw_splat)
 func RbYieldSplatKw(ary VALUE, kw_splat int) VALUE {
-	return VALUE(C.rb_yield_splat_kw(C.VALUE(ary), C.int(kw_splat)))
+	result := C.protected_rb_yield_splat_kw(C.VALUE(ary), C.int(kw_splat))
+	checkJump(result.state)
+	return VALUE(result.ret)
 }
 
 // RbYieldValues2 calls `rb_yield_values2` in C
@@ -9240,9 +10025,10 @@ func RbYieldSplatKw(ary VALUE, kw_splat int) VALUE {
 //	VALUE rb_yield_values2(int n, const VALUE *argv)
 func RbYieldValues2(n int, argv *VALUE) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_yield_values2(C.int(n), &cArgv))
+	result := C.protected_rb_yield_values2(C.int(n), &cArgv)
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
 
 // RbYieldValuesKw calls `rb_yield_values_kw` in C
@@ -9252,7 +10038,8 @@ func RbYieldValues2(n int, argv *VALUE) VALUE {
 //	VALUE rb_yield_values_kw(int n, const VALUE *argv, int kw_splat)
 func RbYieldValuesKw(n int, argv *VALUE, kw_splat int) VALUE {
 	var cArgv C.VALUE
-	ret := VALUE(C.rb_yield_values_kw(C.int(n), &cArgv, C.int(kw_splat)))
+	result := C.protected_rb_yield_values_kw(C.int(n), &cArgv, C.int(kw_splat))
+	checkJump(result.state)
 	*argv = VALUE(cArgv)
-	return ret
+	return VALUE(result.ret)
 }
