@@ -32,9 +32,11 @@ RSpec.describe GoGem::Mkmf do
       # content of create_go_makefile
       its(:content) { should match(%r{^\$\(DLLIB\): Makefile \$\(srcdir\)/\*\.go$}) }
 
-      if GoGem::Util.musl?
+      context "when using musl", if: GoGem::Util.musl? do
         its(:content) { should match(/GOFLAGS='-tags=ruby_\d+_\d+,musl' CGO_LDFLAGS_ALLOW=/) }
-      else
+      end
+
+      context "when not using musl", unless: GoGem::Util.musl? do
         its(:content) { should match(/GOFLAGS='-tags=ruby_\d+_\d+' /) }
       end
     end
