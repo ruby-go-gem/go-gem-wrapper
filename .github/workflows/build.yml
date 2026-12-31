@@ -120,14 +120,25 @@ jobs:
       matrix: ${{ fromJSON(needs.generate-matrix.outputs.matrix) }}
 
     steps:
-      - uses: actions/checkout@v4
+      # NOTE: git is required before actions/checkout, tar and zstd are required for actions/cache
+      - run: apk add --no-cache git alpine-sdk libffi-dev yaml-dev linux-headers tar zstd
 
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7.0.1
+
+      # The owner of the workspace is different from the user in the container
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version: ${{ matrix.go }}
 
-      - run: apk update
-      - run: apk add git alpine-sdk libffi-dev
+      - name: Cache vendor/bundle
+        uses: actions/cache@v6.1.0
+        with:
+          path: vendor/bundle
+          key: v1-alpine-${{ matrix.ruby }}-${{ hashFiles('Gemfile.lock') }}
+          restore-keys: |
+            v1-alpine-${{ matrix.ruby }}-
 
       - name: bundle install
         run: |
@@ -135,42 +146,27 @@ jobs:
           bundle config --local path vendor/bundle/
           bundle install --jobs 4
 
-      - name: Cache vendor/bundle
-        uses: actions/cache@v4
-        with:
-          path: vendor/bundle
-          key: v1-alpine-${{ matrix.ruby }}-${{ github.sha }}
-          restore-keys: |
-            v1-alpine-${{ matrix.ruby }}-
-
       - name: build and test (Go)
         run: |
           set -xe
           bundle exec rake go:test
           bundle exec rake go:testrace
 
-      - name: build and test (Ruby)
-        run: bundle exec rake
+      - name: test (go_gem)
+        run: bundle exec rake go_gem:test
+
+      - name: build (Ruby)
+        run: bundle exec rake clobber compile
         working-directory: ${{ env.TEST_GEM_DIR }}
 
-      # FIXME: workaround for gcov2lcov warning
-      - run: rm -rf vendor/
-
-      - name: Convert coverage to lcov
-        uses: jandelgado/gcov2lcov-action@v1
-        with:
-          infile: coverage.out
-          outfile: coverage.lcov
-
-      - name: Coveralls
-        uses: coverallsapp/github-action@master
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path-to-lcov: coverage.lcov
-        continue-on-error: true # NOTE: secrets cannot be obtained with forked repository PR
+      # musl can't load shared libraries built by Go with dlopen, so these need to be preloaded.
+      # See "Using on musl" in README.md
+      - name: test (Ruby)
+        run: LD_PRELOAD="$PWD/lib/example/example.so" bundle exec rake test
+        working-directory: ${{ env.TEST_GEM_DIR }}
 
       - name: Slack Notification (not success)
-        uses: act10ns/slack@v2
+        uses: act10ns/slack@v2.2.0
         if: "! success()"
         continue-on-error: true
         with:
