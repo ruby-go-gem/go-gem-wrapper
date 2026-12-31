@@ -8,4 +8,20 @@ RSpec.describe GoGem::Util do
 
     it { should eq "ruby_3_4" }
   end
+
+  describe ".musl?" do
+    subject { GoGem::Util.musl?(platform) }
+
+    context "with musl" do
+      let(:platform) { "x86_64-linux-musl" }
+
+      it { should eq true }
+    end
+
+    context "with glibc" do
+      let(:platform) { "x86_64-linux" }
+
+      it { should eq false }
+    end
+  end
 end

@@ -15,6 +15,14 @@ module GoGem
       "ruby_#{ruby_version.to_f.to_s.gsub(".", "_")}"
     end
 
+    # Whether Ruby is linked to musl (e.g. alpine)
+    #
+    # @param platform [String]
+    # @return [Boolean]
+    def self.musl?(platform = RUBY_PLATFORM)
+      platform.match?(/linux-musl/i)
+    end
+
     # @return [String]
     def self.generate_ldflags
       ldflags = "-L#{RbConfig::CONFIG["libdir"]} -l#{RbConfig::CONFIG["RUBY_SO_NAME"]}"
@@ -52,7 +60,7 @@ module GoGem
       end
 
       # FIXME: Workaround for Alpine
-      cflags.gsub!("-Wpointer-arith", "") if RUBY_PLATFORM =~ /linux-musl/i
+      cflags.gsub!("-Wpointer-arith", "") if musl?
 
       cflags.strip
     end
