@@ -13,8 +13,20 @@ import (
 	"unsafe"
 )
 
-// arityBlock is pseudo arity for `rb_block_call_func_t`. This must be kept in sync with method.c
-const arityBlock = 16
+// maxMethodArity is the maximum arity of methods supported by Ruby
+const maxMethodArity = 15
+
+// Pseudo arities for callbacks whose types differ from methods. These must be kept in sync with method.c
+const (
+	// arityBlock is for `rb_block_call_func_t`
+	arityBlock = maxMethodArity + 1 + iota
+
+	// aritySetForeach is for `func` of `rb_set_foreach`
+	aritySetForeach
+
+	// arityHashForeach is for `func` of `rb_hash_foreach`
+	arityHashForeach
+)
 
 var registerMethodMutex sync.Mutex
 
@@ -45,8 +57,8 @@ func CFunction(ptr unsafe.Pointer) unsafe.Pointer {
 //
 // The returned function calls the method and resumes jumps of Ruby after all Go frames have returned.
 func toCMethodPointer(ptr unsafe.Pointer, arity int) *[0]byte {
-	if arity == arityBlock {
-		// This isn't a valid arity for methods. Let Ruby raise an error
+	if arity > maxMethodArity {
+		// Let Ruby raise an error
 		return toCFunctionPointer(ptr)
 	}
 

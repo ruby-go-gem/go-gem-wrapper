@@ -9,6 +9,7 @@ module Example
     def self.rescue_error: (String message) -> ArgumentError
     def self.call_each: (Array[untyped] ary, untyped stop) { (untyped) -> untyped } -> untyped
     def self.hash_foreach: (Hash[untyped, untyped] hash) { (untyped) -> untyped } -> Hash[untyped, untyped]
+    def self.set_foreach: (Set[untyped] set) { (untyped) -> untyped } -> Set[untyped]
     def self.go_stack_size: () -> Integer
     def self.args: (*untyped args) -> Array[untyped]
     def self.args_array: (*untyped args) -> Array[untyped]

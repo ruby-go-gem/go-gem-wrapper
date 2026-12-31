@@ -130,7 +130,7 @@ When a Ruby exception, `break` or `throw` leaves a method implemented in Go, it 
 * If you use `recover()`, panic again with values which aren't yours. Otherwise the Ruby exception is lost
 * Go functions are skipped without executing `defer`, and a part of the Go stack leaks in the following cases. Don't raise exceptions repeatedly in them, because the process finally crashes with a stack overflow
   * A C function which isn't listed in [ruby/protected_function.h](ruby/protected_function.h), or is called directly like `C.rb_exc_raise`, raises an exception
-  * An exception is raised in a function which isn't called as a method, a block, or a callback of `RbProtect`, `RbEnsure`, `RbRescue` and `RbMutexSynchronize` (e.g. the `Init` function and callbacks of `RbHashForeach`)
+  * An exception is raised in a function which isn't called as a method, a block, or a callback of `RbProtect`, `RbEnsure`, `RbRescue`, `RbMutexSynchronize`, `RbHashForeach` and `RbSetForeach` (e.g. the `Init` function and callbacks of `RbIvarForeach`)
 * When you pass a function written in C to `RbDefineMethod` etc., wrap it like `ruby.RbDefineMethod(klass, "name", ruby.CFunction(C.rb_foo), 0)`. Otherwise exceptions raised in it leak a part of the Go stack, and it can't catch exceptions raised by Go functions
 
 ## Coverage

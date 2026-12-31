@@ -127,6 +127,23 @@ RSpec.describe RubyHToGo::FunctionDefinition do
       end
     end
 
+    context "rb_set_foreach" do
+      let(:definition) do
+        RubyHeaderParser::FunctionDefinition.new(
+          name:       "rb_set_foreach",
+          definition: "void rb_set_foreach(VALUE set, int (*func)(VALUE element, VALUE arg), VALUE arg)",
+          typeref:    typeref(type: "void"),
+          args:       [
+            argument(type: "VALUE", name: "set"),
+            argument(type: "int", name: "arg2", pointer: :function),
+            argument(type: "VALUE", name: "arg"),
+          ],
+        )
+      end
+
+      it { should include "C.protected_rb_set_foreach(C.VALUE(set), registerGoFunction(arg2, aritySetForeach), C.VALUE(arg))" } # rubocop:disable Layout/LineLength
+    end
+
     context "rb_define_alloc_func" do
       let(:definition) do
         RubyHeaderParser::FunctionDefinition.new(

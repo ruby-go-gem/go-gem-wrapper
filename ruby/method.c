@@ -7,8 +7,11 @@
 #define SLOTS_LARGE 512
 #define SLOTS_SMALL 64
 
-// Pseudo arity for rb_block_call_func_t. This must be kept in sync with method.go
-#define ARITY_BLOCK 16
+// Pseudo arities for callbacks whose types differ from methods. These must be kept in sync with method.go
+#define ARITY_BLOCK 16        // rb_block_call_func_t
+#define ARITY_SET_FOREACH 17  // int (*)(VALUE element, VALUE arg)
+#define ARITY_HASH_FOREACH 18 // int (*)(VALUE key, VALUE value, VALUE arg)
+#define ARITY_MAX ARITY_HASH_FOREACH
 
 struct go_method_call {
     void *func;
@@ -103,6 +106,12 @@ invoke_go_method(void *ptr)
         break;
       case ARITY_BLOCK:
         call->result = ((rb_block_call_func_t)call->func)(self, call->callback_arg, call->argc, v, call->blockarg);
+        break;
+      case ARITY_SET_FOREACH:
+        call->result = (VALUE)((int(*)(VALUE, VALUE))call->func)(self, v[0]);
+        break;
+      case ARITY_HASH_FOREACH:
+        call->result = (VALUE)((int(*)(VALUE, VALUE, VALUE))call->func)(self, v[0], v[1]);
         break;
     }
 }
@@ -334,6 +343,25 @@ static void *funcs_block[SLOTS_SMALL];
 REPEAT_SMALL(TRAMPOLINE_block, block)
 static void *const trampolines_block[] = {REPEAT_SMALL(TRAMPOLINE_NAME, block)};
 
+static void *funcs_set_foreach[SLOTS_SMALL];
+#define TRAMPOLINE_set_foreach(p, n) \
+    static int trampoline_set_foreach_##n(VALUE element, VALUE arg) \
+    { \
+        return (int)call_method(funcs_set_foreach[n], ARITY_SET_FOREACH, 1, &arg, element); \
+    }
+REPEAT_SMALL(TRAMPOLINE_set_foreach, set_foreach)
+static void *const trampolines_set_foreach[] = {REPEAT_SMALL(TRAMPOLINE_NAME, set_foreach)};
+
+static void *funcs_hash_foreach[SLOTS_SMALL];
+#define TRAMPOLINE_hash_foreach(p, n) \
+    static int trampoline_hash_foreach_##n(VALUE key, VALUE value, VALUE arg) \
+    { \
+        const VALUE argv[] = {value, arg}; \
+        return (int)call_method(funcs_hash_foreach[n], ARITY_HASH_FOREACH, 2, argv, key); \
+    }
+REPEAT_SMALL(TRAMPOLINE_hash_foreach, hash_foreach)
+static void *const trampolines_hash_foreach[] = {REPEAT_SMALL(TRAMPOLINE_NAME, hash_foreach)};
+
 #define TRAMPOLINE_TABLE(k) {funcs_##k, trampolines_##k, sizeof(funcs_##k) / sizeof(funcs_##k[0])}
 
 // The index is arity + 2
@@ -361,13 +389,15 @@ static const struct {
     TRAMPOLINE_TABLE(14),
     TRAMPOLINE_TABLE(15),
     TRAMPOLINE_TABLE(block),
+    TRAMPOLINE_TABLE(set_foreach),
+    TRAMPOLINE_TABLE(hash_foreach),
 };
 
 // Returns the trampoline for the Go function. The caller must not call this concurrently.
 void *
 register_go_method(void *func, int arity)
 {
-    if (func == NULL || arity < -2 || arity > ARITY_BLOCK) {
+    if (func == NULL || arity < -2 || arity > ARITY_MAX) {
         // Let Ruby handle it
         return func;
     }

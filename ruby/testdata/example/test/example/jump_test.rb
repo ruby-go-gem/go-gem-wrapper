@@ -119,16 +119,38 @@ module Example
       end
     end
 
-    # Go frames are skipped in this case, but the exception must be raised
-    test "exception in callback of RbHashForeach" do
-      assert { Example::Jump.hash_foreach({ a: 1 }) { nil } == { a: 1 } }
+    test "RbHashForeach with callback implemented in Go" do
+      yielded = []
+      Example::Jump.hash_foreach({ a: 1, b: 2 }) { |i| yielded << i }
 
-      100.times do
-        error = assert_raise(RuntimeError) { Example::Jump.hash_foreach({ a: 1 }) { raise "in callback" } }
-        assert { error.message == "in callback" }
+      assert { yielded == [1, 2] }
+    end
+
+    test "exception in callback of RbHashForeach doesn't leak Go stack" do
+      assert_no_stack_leak do
+        Example::Jump.hash_foreach({ a: 1 }) { raise "error" }
+      rescue RuntimeError
+        # nop
       end
+    end
 
-      assert { Example::Jump.yield_with_defer { :ok } == :ok }
+    test "RbSetForeach with callback implemented in Go" do
+      omit "rb_set_foreach is available since Ruby 4.0" if RUBY_VERSION < "4.0"
+
+      yielded = []
+      Example::Jump.set_foreach(Set[1, 2]) { |i| yielded << i }
+
+      assert { yielded == [1, 2] }
+    end
+
+    test "exception in callback of RbSetForeach doesn't leak Go stack" do
+      omit "rb_set_foreach is available since Ruby 4.0" if RUBY_VERSION < "4.0"
+
+      assert_no_stack_leak do
+        Example::Jump.set_foreach(Set[1]) { raise "error" }
+      rescue RuntimeError
+        # nop
+      end
     end
 
     # Go frames are skipped in this case, but the exception must be raised

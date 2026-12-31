@@ -4712,7 +4712,7 @@ func RbHashFetch(hash VALUE, key VALUE) VALUE {
 //
 //	void rb_hash_foreach(VALUE hash, int (*func)(VALUE key, VALUE val, VALUE arg), VALUE arg)
 func RbHashForeach(hash VALUE, arg2 unsafe.Pointer, arg VALUE) {
-	result := C.protected_rb_hash_foreach(C.VALUE(hash), toCFunctionPointer(arg2), C.VALUE(arg))
+	result := C.protected_rb_hash_foreach(C.VALUE(hash), registerGoFunction(arg2, arityHashForeach), C.VALUE(arg))
 	checkJump(result.state)
 }
 

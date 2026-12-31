@@ -148,6 +148,9 @@ func rb_example_jump_args3(_ C.VALUE, a C.VALUE, b C.VALUE, c C.VALUE) C.VALUE {
 	return C.VALUE(ruby.Slice2rbAry([]ruby.VALUE{ruby.VALUE(a), ruby.VALUE(b), ruby.VALUE(c)}))
 }
 
+// defineSetMethodsToExampleJump is overwritten in jump_set.go when the Ruby version supports it
+var defineSetMethodsToExampleJump = func(_ ruby.VALUE) {}
+
 // defineMethodsToExampleJump define methods in Example::Jump
 func defineMethodsToExampleJump(rb_mExample ruby.VALUE) {
 	rb_mJump := ruby.RbDefineModuleUnder(rb_mExample, "Jump")
@@ -165,4 +168,6 @@ func defineMethodsToExampleJump(rb_mExample ruby.VALUE) {
 	ruby.RbDefineSingletonMethod(rb_mJump, "args", C.rb_example_jump_args, -1)
 	ruby.RbDefineSingletonMethod(rb_mJump, "args_array", C.rb_example_jump_args_array, -2)
 	ruby.RbDefineSingletonMethod(rb_mJump, "args3", C.rb_example_jump_args3, 3)
+
+	defineSetMethodsToExampleJump(rb_mJump)
 }

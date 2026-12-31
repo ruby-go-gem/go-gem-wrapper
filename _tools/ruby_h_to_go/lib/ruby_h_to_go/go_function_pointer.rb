@@ -22,6 +22,12 @@ module RubyHToGo
       "rb_rescue"            => [0, 1],
     }.freeze
 
+    # Functions which receive callbacks returning int. Values are pseudo arities defined in ruby/method.go
+    FOREACH_FUNCTIONS = {
+      "rb_hash_foreach" => "arityHashForeach",
+      "rb_set_foreach"  => "aritySetForeach",
+    }.freeze
+
     # @param function_name [String] name of the C function which receives the argument
     # @param args [Array<RubyHToGo::ArgumentDefinition>] all arguments of the C function
     # @param arg [RubyHToGo::ArgumentDefinition]
@@ -47,6 +53,8 @@ module RubyHToGo
       elsif CALLBACK_FUNCTIONS.key?(function_name)
         index = args.select { |a| a.pointer == :function }.index(arg)
         "toCCallbackPointer(#{arg.go_name}, #{CALLBACK_FUNCTIONS[function_name][index]})"
+      elsif FOREACH_FUNCTIONS.key?(function_name)
+        "registerGoFunction(#{arg.go_name}, #{FOREACH_FUNCTIONS[function_name]})"
       end
     end
     private_class_method :cast_function_pointer

@@ -41,7 +41,7 @@ func checkJump(state C.int) {
 		panic(&rubyJump{state: state})
 	}
 
-	// Go was called without [toCMethodPointer] etc. (e.g. Init function and callback of `rb_hash_foreach`), so there is no
+	// Go was called without [toCMethodPointer] etc. (e.g. Init function and callback of `rb_ivar_foreach`), so there is no
 	// recoverJump. Panic must not be used here because it may skip C frames of Ruby. The Go stack leaks in this case.
 	C.jump_over_go_frames(state)
 }
