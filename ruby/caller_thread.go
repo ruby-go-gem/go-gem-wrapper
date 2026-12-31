@@ -5,7 +5,7 @@ package ruby
 
 #include "ruby.h"
 
-void run_caller_thread(uintptr_t handle, const VALUE *values, size_t len);
+int run_caller_thread(uintptr_t handle, const VALUE *values, size_t len);
 */
 import "C"
 
@@ -57,11 +57,6 @@ type CallerThread struct {
 // When a function raises a Ruby exception or the Ruby thread is interrupted, WithCallerThread doesn't return to Go
 // (same as [RbRaise]). In this case body isn't stopped, but its pending and subsequent calls return [ErrCallerThreadClosed].
 //
-// Leaving Go this way (including `break` and `throw`) is a non-local jump over Go frames, which cgo doesn't support.
-// Each jump leaks a part of the Go stack of the Ruby thread, and the process finally crashes with a stack overflow
-// after a large number of jumps. This applies also to [RbRaise] and [RbYield] called without WithCallerThread.
-// Don't use them for regular control flow in long-running processes. Rescue exceptions within the Ruby block instead.
-//
 // Example
 //
 //	//export rb_example_yield_within_goroutine
@@ -100,7 +95,8 @@ func WithCallerThread(body func(th *CallerThread), values ...VALUE) {
 	}()
 
 	// The handle is deleted in go_caller_thread_close
-	C.run_caller_thread(C.uintptr_t(cgo.NewHandle(th)), toCArray[VALUE, C.VALUE](values), C.size_t(len(values)))
+	state := C.run_caller_thread(C.uintptr_t(cgo.NewHandle(th)), toCArray[VALUE, C.VALUE](values), C.size_t(len(values)))
+	checkJump(state)
 }
 
 // Call runs fn on the Ruby thread and returns its result. This can be called from any goroutine.
@@ -180,9 +176,12 @@ func go_caller_thread_interrupt(handle C.uintptr_t) {
 }
 
 // go_caller_thread_run_job runs the function received by go_caller_thread_wait. This is called with GVL.
+// The state of a jump occurred in the function is returned.
 //
 //export go_caller_thread_run_job
-func go_caller_thread_run_job(handle C.uintptr_t) C.VALUE {
+func go_caller_thread_run_job(handle C.uintptr_t, result *C.VALUE) (state C.int) {
+	defer recoverJump(&state)
+
 	th := callerThreadFromHandle(handle)
 
 	job := th.current
@@ -191,7 +190,9 @@ func go_caller_thread_run_job(handle C.uintptr_t) C.VALUE {
 	job.result = job.fn()
 	close(job.done)
 
-	return C.VALUE(job.result)
+	*result = C.VALUE(job.result)
+
+	return 0
 }
 
 // go_caller_thread_close releases goroutines waiting for the Ruby thread.
