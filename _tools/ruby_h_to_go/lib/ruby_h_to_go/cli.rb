@@ -112,6 +112,7 @@ module RubyHToGo
       %w[
         c_struct.go
         c_types.go
+        protected_function.h
         wrapper.go
       ].each do |file|
         FileUtils.cp(File.join(src_dir, file), dist_dir)

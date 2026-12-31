@@ -13,7 +13,8 @@ module RubyHToGo
 
     # Generate initial go file whether not exists
     # @param go_file_path [String]
-    def self.generate_initial_go_file(go_file_path) # rubocop:disable Metrics/MethodLength
+    # @param c_header [String] C header file included in the go file
+    def self.generate_initial_go_file(go_file_path, c_header: "ruby.h") # rubocop:disable Metrics/MethodLength
       return if File.exist?(go_file_path)
 
       header = +<<~GO
@@ -48,7 +49,7 @@ module RubyHToGo
         package ruby
 
         /*
-        #include "ruby.h"
+        #include "#{c_header}"
         */
         import "C"
 
