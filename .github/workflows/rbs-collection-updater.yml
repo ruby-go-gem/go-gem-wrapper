@@ -9,6 +9,7 @@ jobs:
   build:
     uses: sue445/workflows/.github/workflows/rbs-collection-updater.yml@main
     with:
+      repo-name: ruby-go-gem/go-gem-wrapper
       client-id: ${{ vars.RUBY_GO_GEM_BOT_APP_CLIENT_ID }}
       assignees: sue445
       auto-merge: true
