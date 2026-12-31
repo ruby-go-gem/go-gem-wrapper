@@ -121,6 +121,7 @@ func rb_example_yield_within_goroutine(_ C.VALUE, arg C.VALUE) C.VALUE {
 
 * Functions passed to `Call` and `Do` are run one by one with GVL. Do heavy work outside of them to run it in parallel
 * Results of `Call` are protected from Ruby's GC only until `WithCallerThread` returns. To build an object from multiple results (e.g. `ruby.Slice2rbAry`), do it within another `Call`
+* Ruby objects referenced only from Go aren't protected from GC. When objects created before `WithCallerThread` are used in it, pass them as `ruby.WithCallerThread(func(th *ruby.CallerThread) { ... }, value1, value2)`
 * Don't call `Call` and `Do` within a function passed to them, because it causes a deadlock
 
 ## Coverage

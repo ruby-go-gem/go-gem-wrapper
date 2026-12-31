@@ -64,8 +64,19 @@ caller_thread_close(VALUE handle)
 }
 
 void
-run_caller_thread(uintptr_t handle)
+run_caller_thread(uintptr_t handle, const VALUE *values, size_t len)
 {
+    // Ruby's GC scans the machine stack but not Go's memory, so values are copied to the stack before any allocation
+    volatile VALUE *guarded = ALLOCA_N(VALUE, len + 1);
+    for (size_t i = 0; i < len; i++) {
+        guarded[i] = values[i];
+    }
+
     // Exceptions, `break` and `throw` skip Go's `defer`, so rb_ensure is needed to release goroutines
     rb_ensure(caller_thread_loop, (VALUE)handle, caller_thread_close, (VALUE)handle);
+
+    // Keep the copied values alive until here
+    for (size_t i = 0; i < len; i++) {
+        (void)guarded[i];
+    }
 }

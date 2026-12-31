@@ -5,7 +5,7 @@ package ruby
 
 #include "ruby.h"
 
-void run_caller_thread(uintptr_t handle);
+void run_caller_thread(uintptr_t handle, const VALUE *values, size_t len);
 */
 import "C"
 
@@ -48,6 +48,10 @@ type CallerThread struct {
 // Use [CallerThread.Do] or [CallerThread.Call] to call them on the thread which called WithCallerThread.
 //
 // WithCallerThread MUST be called from a Ruby thread (e.g. within a Ruby method implemented in Go).
+// Ruby's GC can't find objects referenced only from Go. When body or functions run by it use objects created
+// before WithCallerThread (e.g. by [String2Value]), pass them as values to protect them until WithCallerThread returns.
+// Arguments of a Ruby method don't need to be passed because they are referenced from its caller.
+//
 // GVL is released while no function is running on the Ruby thread, so other Ruby threads aren't blocked.
 //
 // When a function raises a Ruby exception or the Ruby thread is interrupted, WithCallerThread doesn't return to Go
@@ -77,7 +81,7 @@ type CallerThread struct {
 //
 //		return C.VALUE(blockResult)
 //	}
-func WithCallerThread(body func(th *CallerThread)) {
+func WithCallerThread(body func(th *CallerThread), values ...VALUE) {
 	th := &CallerThread{
 		jobs:        make(chan *callerThreadJobRequest),
 		interrupted: make(chan struct{}, 1),
@@ -91,14 +95,14 @@ func WithCallerThread(body func(th *CallerThread)) {
 	}()
 
 	// The handle is deleted in go_caller_thread_close
-	C.run_caller_thread(C.uintptr_t(cgo.NewHandle(th)))
+	C.run_caller_thread(C.uintptr_t(cgo.NewHandle(th)), toCArray[VALUE, C.VALUE](values), C.size_t(len(values)))
 }
 
 // Call runs fn on the Ruby thread and returns its result. This can be called from any goroutine.
 //
 // The result is protected from Ruby's GC until [WithCallerThread] returns.
 // To build an object from multiple results (e.g. [Slice2rbAry]), do it within another Call before WithCallerThread returns.
-// Other Ruby objects referenced only from Go aren't protected after fn returns.
+// Other objects created in fn aren't protected after fn returns, so return them if they are used by subsequent calls.
 //
 // Call MUST NOT be called within fn, because it causes a deadlock.
 //

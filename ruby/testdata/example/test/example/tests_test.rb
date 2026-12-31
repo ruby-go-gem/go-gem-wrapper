@@ -226,6 +226,12 @@ module Example
         GC.stress = false
       end
 
+      test "protects values passed to WithCallerThread from GC" do
+        results = Example::Tests.use_captured_values_after_gc(1000)
+
+        assert { results == Array.new(1000) { |i| "captured #{i}" } }
+      end
+
       test "nested call" do
         result = Example::Tests.yield_within_goroutine(2) do |a|
           Example::Tests.yield_within_goroutine(a * 3) { |b| b + 1 }

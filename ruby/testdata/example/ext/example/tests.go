@@ -36,10 +36,12 @@ VALUE rb_example_tests_yield_within_goroutine(VALUE self, VALUE arg);
 VALUE rb_example_tests_yield_within_goroutines(VALUE self, VALUE count);
 VALUE rb_example_tests_last_goroutine_error(VALUE self);
 void  rb_example_tests_sleep_within_goroutine(VALUE self, VALUE seconds);
+VALUE rb_example_tests_use_captured_values_after_gc(VALUE self, VALUE count);
 */
 import "C"
 
 import (
+	"fmt"
 	"github.com/ruby-go-gem/go-gem-wrapper/ruby"
 	"sync"
 	"time"
@@ -379,6 +381,39 @@ func rb_example_tests_sleep_within_goroutine(_ C.VALUE, seconds C.VALUE) {
 	})
 }
 
+//export rb_example_tests_use_captured_values_after_gc
+func rb_example_tests_use_captured_values_after_gc(_ C.VALUE, count C.VALUE) C.VALUE {
+	values := make([]ruby.VALUE, ruby.NUM2INT(ruby.VALUE(count)))
+
+	// These are referenced only from Go, so GC must not run until they are passed to WithCallerThread
+	gcDisabled := ruby.RbGcDisable()
+	for i := range values {
+		values[i] = ruby.String2Value(fmt.Sprintf("captured %d", i))
+	}
+	if gcDisabled == ruby.Qfalse() {
+		ruby.RbGcEnable()
+	}
+
+	var ary ruby.VALUE
+
+	ruby.WithCallerThread(func(th *ruby.CallerThread) {
+		_ = th.Do(func() {
+			ruby.RbGcStart()
+
+			// Reuse slots of collected objects
+			for range values {
+				ruby.String2Value("overwritten")
+			}
+		})
+
+		ary, _ = th.Call(func() ruby.VALUE {
+			return ruby.Slice2rbAry(values)
+		})
+	}, values...)
+
+	return C.VALUE(ary)
+}
+
 func defineMethodsToExampleTests(rb_mExample ruby.VALUE) {
 	rb_cTests := ruby.RbDefineClassUnder(rb_mExample, "Tests", ruby.VALUE(C.rb_cObject))
 
@@ -418,4 +453,5 @@ func defineMethodsToExampleTests(rb_mExample ruby.VALUE) {
 	ruby.RbDefineSingletonMethod(rb_cTests, "yield_within_goroutines", C.rb_example_tests_yield_within_goroutines, 1)
 	ruby.RbDefineSingletonMethod(rb_cTests, "last_goroutine_error", C.rb_example_tests_last_goroutine_error, 0)
 	ruby.RbDefineSingletonMethod(rb_cTests, "sleep_within_goroutine", C.rb_example_tests_sleep_within_goroutine, 1)
+	ruby.RbDefineSingletonMethod(rb_cTests, "use_captured_values_after_gc", C.rb_example_tests_use_captured_values_after_gc, 1)
 }
