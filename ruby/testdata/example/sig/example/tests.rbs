@@ -38,6 +38,11 @@ module Example
     def self.rb_ary_unshift: ([] ary, untyped elem) -> []
     def self.rb_define_variable: (string name, untyped var) -> void
     def self.rb_define_const: (string name, untyped val) -> void
+    def self.yield_within_goroutine: (untyped arg) { (untyped) -> untyped } -> untyped
+    def self.yield_within_goroutines: (Integer count) { (Integer) -> untyped } -> Array[untyped]
+    def self.last_goroutine_error: () -> String?
+    def self.sleep_within_goroutine: (Integer seconds) -> void
+    def self.use_captured_values_after_gc: (Integer count) -> Array[String]
 
     private
 

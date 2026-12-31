@@ -191,5 +191,102 @@ module Example
     test ".rb_gc_guard" do
       Example::Tests.rb_gc_guard
     end
+
+    class WithCallerThreadTest < Test::Unit::TestCase
+      CLOSED_MESSAGE = "ruby: caller thread is closed"
+
+      test "yields within goroutine" do
+        thread = nil
+        result = Example::Tests.yield_within_goroutine(2) do |a|
+          thread = Thread.current
+          a * 3
+        end
+
+        assert { result == 6 }
+        assert { thread == Thread.current }
+        assert { Example::Tests.last_goroutine_error.nil? }
+      end
+
+      test "yields within multiple goroutines" do
+        results = Example::Tests.yield_within_goroutines(100) do |i|
+          GC.start if (i % 10) == 0
+          "result #{i}"
+        end
+
+        assert { results == Array.new(100) { |i| "result #{i}" } }
+      end
+
+      test "protects results from GC" do
+        GC.stress = true
+        results = Example::Tests.yield_within_goroutines(10) { |i| "result #{i}" }
+        GC.stress = false
+
+        assert { results == Array.new(10) { |i| "result #{i}" } }
+      ensure
+        GC.stress = false
+      end
+
+      test "protects values passed to WithCallerThread from GC" do
+        results = Example::Tests.use_captured_values_after_gc(1000)
+
+        assert { results == Array.new(1000) { |i| "captured #{i}" } }
+      end
+
+      test "nested call" do
+        result = Example::Tests.yield_within_goroutine(2) do |a|
+          Example::Tests.yield_within_goroutine(a * 3) { |b| b + 1 }
+        end
+
+        assert { result == 7 }
+        assert { Example::Tests.last_goroutine_error.nil? }
+      end
+
+      test "releases goroutine when block raises" do
+        100.times do
+          error = assert_raise(RuntimeError) do
+            Example::Tests.yield_within_goroutine(1) { raise "error in block" }
+          end
+
+          assert { error.message == "error in block" }
+          assert { Example::Tests.last_goroutine_error == CLOSED_MESSAGE }
+        end
+
+        assert { Example::Tests.yield_within_goroutine(2) { |a| a * 3 } == 6 }
+        assert { Example::Tests.last_goroutine_error.nil? }
+      end
+
+      test "releases goroutine when block breaks" do
+        result = Example::Tests.yield_within_goroutine(1) { break :broken }
+
+        assert { result == :broken }
+        assert { Example::Tests.last_goroutine_error == CLOSED_MESSAGE }
+      end
+
+      test "can be interrupted while waiting for goroutine" do
+        started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+        assert_raise(Timeout::Error) do
+          Timeout.timeout(0.1) { Example::Tests.sleep_within_goroutine(10) }
+        end
+
+        elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+        assert { elapsed < 5 }
+      end
+
+      test "releases goroutine when thread is killed" do
+        started = Queue.new
+        thread = Thread.new do
+          Example::Tests.yield_within_goroutine(1) do
+            started << true
+            sleep
+          end
+        end
+        started.pop
+        thread.kill
+
+        assert { thread.join(5) == thread }
+        assert { Example::Tests.last_goroutine_error == CLOSED_MESSAGE }
+      end
+    end
   end
 end

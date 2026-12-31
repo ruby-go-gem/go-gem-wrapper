@@ -86,6 +86,47 @@ See also
 * [ruby/testdata/example/ext/example/example.go](ruby/testdata/example/ext/example/example.go)
 * [ruby/testdata/example/ext/example/tests.go](ruby/testdata/example/ext/example/tests.go)
 
+## Calling CRuby functions within goroutine
+CRuby functions can be called only from threads created by Ruby. Calling them directly within goroutine causes SEGV.
+
+Use `ruby.WithCallerThread` to run them on the Ruby thread which called the method.
+
+```go
+//export rb_example_yield_within_goroutine
+func rb_example_yield_within_goroutine(_ C.VALUE, arg C.VALUE) C.VALUE {
+	var blockResult ruby.VALUE
+
+	// The function is run in a new goroutine, and WithCallerThread waits for it to return
+	ruby.WithCallerThread(func(th *ruby.CallerThread) {
+		var wg sync.WaitGroup
+
+		wg.Go(func() {
+			// NG: ruby.RbYield(ruby.VALUE(arg))
+			result, err := th.Call(func() ruby.VALUE {
+				return ruby.RbYield(ruby.VALUE(arg))
+			})
+			if err != nil {
+				// The Ruby thread has already left (e.g. an exception was raised in the block)
+				return
+			}
+			blockResult = result
+		})
+
+		wg.Wait()
+	})
+
+	return C.VALUE(blockResult)
+}
+```
+
+* Functions passed to `Call` and `Do` are run one by one with GVL. Do heavy work outside of them to run it in parallel
+* Results of `Call` are protected from Ruby's GC only until `WithCallerThread` returns. To build an object from multiple results (e.g. `ruby.Slice2rbAry`), do it within another `Call`
+* Ruby objects referenced only from Go aren't protected from GC. When objects created before `WithCallerThread` are used in it, pass them as `ruby.WithCallerThread(func(th *ruby.CallerThread) { ... }, value1, value2)`
+* Don't call `Call` and `Do` within a function passed to them, because it causes a deadlock
+* Ruby exceptions, `break` and `throw` jump over Go frames, which cgo doesn't support. Each jump leaks a part of the Go stack, and the process finally crashes after a large number of jumps (hundreds of thousands in our measurement)
+  * This isn't specific to `ruby.WithCallerThread`. `ruby.RbRaise` and `ruby.RbYield` have the same limitation
+  * Don't use them for regular control flow in long-running processes. Rescue exceptions within the Ruby block instead
+
 ## Coverage
 We provide auto-generated bindings for (almost) all CRuby functions available when including `ruby.h` :muscle:
 

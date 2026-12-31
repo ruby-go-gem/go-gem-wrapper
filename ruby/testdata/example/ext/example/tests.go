@@ -32,11 +32,19 @@ VALUE rb_example_tests_rb_ary_unshift(VALUE self, VALUE ary, VALUE elem);
 void  rb_example_tests_rb_define_variable(VALUE self, VALUE name, VALUE v);
 void  rb_example_tests_rb_define_const(VALUE self, VALUE name, VALUE val);
 void  rb_example_tests_rb_gc_guard(VALUE self);
+VALUE rb_example_tests_yield_within_goroutine(VALUE self, VALUE arg);
+VALUE rb_example_tests_yield_within_goroutines(VALUE self, VALUE count);
+VALUE rb_example_tests_last_goroutine_error(VALUE self);
+void  rb_example_tests_sleep_within_goroutine(VALUE self, VALUE seconds);
+VALUE rb_example_tests_use_captured_values_after_gc(VALUE self, VALUE count);
 */
 import "C"
 
 import (
+	"fmt"
 	"github.com/ruby-go-gem/go-gem-wrapper/ruby"
+	"sync"
+	"time"
 	"unsafe"
 )
 
@@ -292,6 +300,120 @@ func rb_example_tests_rb_gc_guard(_ C.VALUE) {
 }
 
 // defineMethodsToExampleTests define methods in Example::Tests
+// goroutineErrors has an unread result of rb_example_tests_yield_within_goroutine
+var goroutineErrors = make(chan error, 1)
+
+//export rb_example_tests_yield_within_goroutine
+func rb_example_tests_yield_within_goroutine(_ C.VALUE, arg C.VALUE) C.VALUE {
+	if ruby.RbBlockGivenP() == 0 {
+		ruby.RbRaise(ruby.VALUE(C.rb_eArgError), "Block not given")
+	}
+
+	var blockResult ruby.VALUE
+
+	ruby.WithCallerThread(func(th *ruby.CallerThread) {
+		result, err := th.Call(func() ruby.VALUE {
+			return ruby.RbYield(ruby.VALUE(arg))
+		})
+		blockResult = result
+
+		// Never block here even if the previous result (e.g. of a nested call) is unread
+		select {
+		case goroutineErrors <- err:
+		default:
+		}
+	})
+
+	return C.VALUE(blockResult)
+}
+
+//export rb_example_tests_yield_within_goroutines
+func rb_example_tests_yield_within_goroutines(_ C.VALUE, count C.VALUE) C.VALUE {
+	if ruby.RbBlockGivenP() == 0 {
+		ruby.RbRaise(ruby.VALUE(C.rb_eArgError), "Block not given")
+	}
+
+	results := make([]ruby.VALUE, ruby.NUM2INT(ruby.VALUE(count)))
+	var ary ruby.VALUE
+
+	ruby.WithCallerThread(func(th *ruby.CallerThread) {
+		var wg sync.WaitGroup
+
+		for i := range results {
+			wg.Go(func() {
+				// The error can be ignored because results aren't used when the thread is closed
+				results[i], _ = th.Call(func() ruby.VALUE {
+					return ruby.RbYield(ruby.INT2NUM(i))
+				})
+			})
+		}
+
+		wg.Wait()
+
+		// Create the array before WithCallerThread returns, because results are protected from GC only until then
+		ary, _ = th.Call(func() ruby.VALUE {
+			return ruby.Slice2rbAry(results)
+		})
+	})
+
+	return C.VALUE(ary)
+}
+
+//export rb_example_tests_last_goroutine_error
+func rb_example_tests_last_goroutine_error(_ C.VALUE) C.VALUE {
+	select {
+	case err := <-goroutineErrors:
+		if err == nil {
+			return C.VALUE(ruby.Qnil())
+		}
+		return C.VALUE(ruby.String2Value(err.Error()))
+	case <-time.After(5 * time.Second):
+		return C.VALUE(ruby.String2Value("goroutine is still blocked"))
+	}
+}
+
+//export rb_example_tests_sleep_within_goroutine
+func rb_example_tests_sleep_within_goroutine(_ C.VALUE, seconds C.VALUE) {
+	duration := time.Duration(ruby.NUM2INT(ruby.VALUE(seconds))) * time.Second
+
+	ruby.WithCallerThread(func(_ *ruby.CallerThread) {
+		time.Sleep(duration)
+	})
+}
+
+//export rb_example_tests_use_captured_values_after_gc
+func rb_example_tests_use_captured_values_after_gc(_ C.VALUE, count C.VALUE) C.VALUE {
+	values := make([]ruby.VALUE, ruby.NUM2INT(ruby.VALUE(count)))
+
+	// These are referenced only from Go, so GC must not run until they are passed to WithCallerThread
+	gcDisabled := ruby.RbGcDisable()
+	for i := range values {
+		values[i] = ruby.String2Value(fmt.Sprintf("captured %d", i))
+	}
+	if gcDisabled == ruby.Qfalse() {
+		ruby.RbGcEnable()
+	}
+
+	var ary ruby.VALUE
+
+	ruby.WithCallerThread(func(th *ruby.CallerThread) {
+		_ = th.Do(func() {
+			ruby.RbGcStart()
+
+			// Reuse slots of collected objects
+			for range values {
+				ruby.String2Value("overwritten")
+			}
+		})
+
+		ary, _ = th.Call(func() ruby.VALUE {
+			return ruby.Slice2rbAry(values)
+		})
+	}, values...)
+
+	return C.VALUE(ary)
+}
+
 func defineMethodsToExampleTests(rb_mExample ruby.VALUE) {
 	rb_cTests := ruby.RbDefineClassUnder(rb_mExample, "Tests", ruby.VALUE(C.rb_cObject))
 
@@ -326,4 +448,10 @@ func defineMethodsToExampleTests(rb_mExample ruby.VALUE) {
 	ruby.RbDefineSingletonMethod(rb_cTests, "rb_define_variable", C.rb_example_tests_rb_define_variable, 2)
 	ruby.RbDefineSingletonMethod(rb_cTests, "rb_define_const", C.rb_example_tests_rb_define_const, 2)
 	ruby.RbDefineSingletonMethod(rb_cTests, "rb_gc_guard", C.rb_example_tests_rb_gc_guard, 0)
+
+	ruby.RbDefineSingletonMethod(rb_cTests, "yield_within_goroutine", C.rb_example_tests_yield_within_goroutine, 1)
+	ruby.RbDefineSingletonMethod(rb_cTests, "yield_within_goroutines", C.rb_example_tests_yield_within_goroutines, 1)
+	ruby.RbDefineSingletonMethod(rb_cTests, "last_goroutine_error", C.rb_example_tests_last_goroutine_error, 0)
+	ruby.RbDefineSingletonMethod(rb_cTests, "sleep_within_goroutine", C.rb_example_tests_sleep_within_goroutine, 1)
+	ruby.RbDefineSingletonMethod(rb_cTests, "use_captured_values_after_gc", C.rb_example_tests_use_captured_values_after_gc, 1)
 }
