@@ -43,6 +43,7 @@ module Example
     def self.last_goroutine_error: () -> String?
     def self.sleep_within_goroutine: (Integer seconds) -> void
     def self.use_captured_values_after_gc: (Integer count) -> Array[String]
+    def self.go_os_args: () -> Array[String]
 
     private
 

@@ -288,5 +288,14 @@ module Example
         assert { Example::Tests.last_goroutine_error == CLOSED_MESSAGE }
       end
     end
+
+    test ".go_os_args" do
+      script = "require 'example'; print Marshal.dump(Example::Tests.go_os_args)"
+      lib_dir = File.expand_path("../../lib", __dir__)
+      command = [RbConfig.ruby, "-I", lib_dir, "-e", script, "foo", "", "a b", "x" * 10_000]
+      args = Marshal.load(IO.popen(command, "rb", &:read)) # rubocop:disable Security/MarshalLoad
+
+      assert { args == command }
+    end
   end
 end
