@@ -123,6 +123,9 @@ func rb_example_yield_within_goroutine(_ C.VALUE, arg C.VALUE) C.VALUE {
 * Results of `Call` are protected from Ruby's GC only until `WithCallerThread` returns. To build an object from multiple results (e.g. `ruby.Slice2rbAry`), do it within another `Call`
 * Ruby objects referenced only from Go aren't protected from GC. When objects created before `WithCallerThread` are used in it, pass them as `ruby.WithCallerThread(func(th *ruby.CallerThread) { ... }, value1, value2)`
 * Don't call `Call` and `Do` within a function passed to them, because it causes a deadlock
+* Ruby exceptions, `break` and `throw` jump over Go frames, which cgo doesn't support. Each jump leaks a part of the Go stack, and the process finally crashes after a large number of jumps (hundreds of thousands in our measurement)
+  * This isn't specific to `ruby.WithCallerThread`. `ruby.RbRaise` and `ruby.RbYield` have the same limitation
+  * Don't use them for regular control flow in long-running processes. Rescue exceptions within the Ruby block instead
 
 ## Coverage
 We provide auto-generated bindings for (almost) all CRuby functions available when including `ruby.h` :muscle:

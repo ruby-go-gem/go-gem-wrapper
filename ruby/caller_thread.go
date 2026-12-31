@@ -57,6 +57,11 @@ type CallerThread struct {
 // When a function raises a Ruby exception or the Ruby thread is interrupted, WithCallerThread doesn't return to Go
 // (same as [RbRaise]). In this case body isn't stopped, but its pending and subsequent calls return [ErrCallerThreadClosed].
 //
+// Leaving Go this way (including `break` and `throw`) is a non-local jump over Go frames, which cgo doesn't support.
+// Each jump leaks a part of the Go stack of the Ruby thread, and the process finally crashes with a stack overflow
+// after a large number of jumps. This applies also to [RbRaise] and [RbYield] called without WithCallerThread.
+// Don't use them for regular control flow in long-running processes. Rescue exceptions within the Ruby block instead.
+//
 // Example
 //
 //	//export rb_example_yield_within_goroutine
