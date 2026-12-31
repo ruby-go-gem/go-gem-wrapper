@@ -35,6 +35,7 @@ void  rb_example_tests_rb_gc_guard(VALUE self);
 VALUE rb_example_tests_yield_within_goroutine(VALUE self, VALUE arg);
 VALUE rb_example_tests_yield_within_goroutines(VALUE self, VALUE count);
 VALUE rb_example_tests_last_goroutine_error(VALUE self);
+void  rb_example_tests_sleep_within_goroutine(VALUE self, VALUE seconds);
 */
 import "C"
 
@@ -369,6 +370,15 @@ func rb_example_tests_last_goroutine_error(_ C.VALUE) C.VALUE {
 	}
 }
 
+//export rb_example_tests_sleep_within_goroutine
+func rb_example_tests_sleep_within_goroutine(_ C.VALUE, seconds C.VALUE) {
+	duration := time.Duration(ruby.NUM2INT(ruby.VALUE(seconds))) * time.Second
+
+	ruby.WithCallerThread(func(_ *ruby.CallerThread) {
+		time.Sleep(duration)
+	})
+}
+
 func defineMethodsToExampleTests(rb_mExample ruby.VALUE) {
 	rb_cTests := ruby.RbDefineClassUnder(rb_mExample, "Tests", ruby.VALUE(C.rb_cObject))
 
@@ -407,4 +417,5 @@ func defineMethodsToExampleTests(rb_mExample ruby.VALUE) {
 	ruby.RbDefineSingletonMethod(rb_cTests, "yield_within_goroutine", C.rb_example_tests_yield_within_goroutine, 1)
 	ruby.RbDefineSingletonMethod(rb_cTests, "yield_within_goroutines", C.rb_example_tests_yield_within_goroutines, 1)
 	ruby.RbDefineSingletonMethod(rb_cTests, "last_goroutine_error", C.rb_example_tests_last_goroutine_error, 0)
+	ruby.RbDefineSingletonMethod(rb_cTests, "sleep_within_goroutine", C.rb_example_tests_sleep_within_goroutine, 1)
 }

@@ -41,6 +41,7 @@ module Example
     def self.yield_within_goroutine: (untyped arg) { (untyped) -> untyped } -> untyped
     def self.yield_within_goroutines: (Integer count) { (Integer) -> untyped } -> Array[untyped]
     def self.last_goroutine_error: () -> String?
+    def self.sleep_within_goroutine: (Integer seconds) -> void
 
     private
 

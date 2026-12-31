@@ -256,6 +256,17 @@ module Example
         assert { Example::Tests.last_goroutine_error == CLOSED_MESSAGE }
       end
 
+      test "can be interrupted while waiting for goroutine" do
+        started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+        assert_raise(Timeout::Error) do
+          Timeout.timeout(0.1) { Example::Tests.sleep_within_goroutine(10) }
+        end
+
+        elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at
+        assert { elapsed < 5 }
+      end
+
       test "releases goroutine when thread is killed" do
         started = Queue.new
         thread = Thread.new do
