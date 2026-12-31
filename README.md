@@ -15,9 +15,8 @@
 ## Requirements
 * Go 1.26+
 * Ruby 3.3+
-* glibc
-  * musl (often used in alpine) isn't supported
-  * See. https://github.com/ruby-go-gem/go-gem-wrapper/issues/253
+* glibc or musl
+  * musl (often used in alpine) needs `LD_PRELOAD`. See [Using on musl](#using-on-musl)
 
 See [.github/workflows/matrix.json](.github/workflows/matrix.json) for details
 
@@ -133,6 +132,18 @@ When a Ruby exception, `break` or `throw` leaves a method implemented in Go, it 
   * An exception is raised in a function which isn't called as a method, a block, or a callback of `RbProtect`, `RbEnsure`, `RbRescue`, `RbMutexSynchronize`, `RbHashForeach` and `RbSetForeach` (e.g. the `Init` function and callbacks of `RbIvarForeach`)
 * When you pass a function written in C to `RbDefineMethod` etc., wrap it like `ruby.RbDefineMethod(klass, "name", ruby.CFunction(C.rb_foo), 0)`. Otherwise exceptions raised in it leak a part of the Go stack, and it can't catch exceptions raised by Go functions
 
+## Using on musl
+Ruby on musl (e.g. `ruby:4.1-alpine`) fails to load gems written in Go with `initial-exec TLS resolves to dynamic definition` or a segmentation fault, because shared libraries built by Go can't be loaded after a process has started. This is a limitation of Go. (See https://github.com/golang/go/issues/54805)
+
+To avoid this, pass the path of the built `.so` file to `LD_PRELOAD` when running Ruby.
+
+```bash
+LD_PRELOAD=/path/to/GEM_NAME/lib/GEM_NAME/GEM_NAME.so bundle exec ruby app.rb
+```
+
+* If you use multiple gems written in Go, pass all of them separated by `:`
+* `LD_PRELOAD` is inherited by child processes, so the Go runtime also starts in them. Set it only for the Ruby process, not for the whole container (e.g. `ENV` in `Dockerfile`)
+
 ## Coverage
 We provide auto-generated bindings for (almost) all CRuby functions available when including `ruby.h` :muscle:
 
@@ -188,14 +199,22 @@ See `bundle exec rake -T` for more tasks.
 e.g.
 
 ```bash
-docker build --file=_dockerfiles/alpine.dockerfile -t go-gem-wrappper .
+docker build --file=_dockerfiles/alpine.dockerfile -t go-gem-wrapper .
 # or
-docker build --file=_dockerfiles/alpine.dockerfile -t go-gem-wrappper --build-arg GO_VERSION=1.23 --build-arg RUBY_VERSION=3.4 .
+docker build --file=_dockerfiles/alpine.dockerfile -t go-gem-wrapper --build-arg GO_VERSION=1.27 --build-arg RUBY_VERSION=3.4 .
 
-docker run --rm -it go-gem-wrappper sh
+docker run --rm -it go-gem-wrapper sh
 ```
 
-Run `bundle exec rake build_all` in container.
+Run `bundle exec rake go:build_all go_gem:test` in container.
+
+To test `ruby/testdata/example/` in container, run followings
+
+```bash
+cd ruby/testdata/example/
+bundle exec rake compile
+LD_PRELOAD=$PWD/lib/example/example.so bundle exec rake test
+```
 
 ### See `godoc` in local
 ```bash
