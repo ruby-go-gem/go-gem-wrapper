@@ -378,7 +378,47 @@ jobs:
           webhook-url: ${{ secrets.SLACK_WEBHOOK }}
           matrix: ${{ toJson(matrix) }}
 
-  all-pass-build:
+  ruby_h_to_go:
+    name: "ruby_h_to_go (Go ${{ matrix.go }}, Ruby ${{ matrix.ruby }})"
+
+    needs:
+      - generate-matrix
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+
+      matrix: ${{ fromJSON(needs.generate-matrix.outputs.matrix) }}
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+
+      - uses: ruby/setup-ruby@v1.353.0
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y universal-ctags
+
+      - run: bundle exec rspec
+        working-directory: _tools/ruby_h_to_go/
+
+      - name: Slack Notification (not success)
+        uses: act10ns/slack@v2.2.0
+        if: "! success()"
+        continue-on-error: true
+        with:
+          status: ${{ job.status }}
+          webhook-url: ${{ secrets.SLACK_WEBHOOK }}
+          matrix: ${{ toJson(matrix) }}
+
+  all-pass:
     if: always()
 
     needs:
@@ -390,6 +430,7 @@ jobs:
       - ruby-rbs
       - ruby-yard
       - go_gem
+      - ruby_h_to_go
 
     runs-on: ubuntu-latest
 
