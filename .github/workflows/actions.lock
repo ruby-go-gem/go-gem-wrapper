@@ -8,7 +8,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
         - 'coverallsapp/github-action@v2.3.8'
-        - 'golangci/golangci-lint-action@v9.3.0'
+        - 'golangci/golangci-lint-action@v10.0.0'
         - 're-actors/alls-green@v1.3.0'
         - 'ruby/setup-ruby@v1.353.0'
     '.github/workflows/dependabot-manager.yml': []
@@ -56,9 +56,9 @@ dependencies:
         commit: 'sha1-8d6379e14d29928660c4ba802d8e85393440b329'
         owner_id: 16691566
         repo_id: 200696780
-    'golangci/golangci-lint-action@v9.3.0':
-        ref: 'v9.3.0'
-        commit: 'sha1-ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a'
+    'golangci/golangci-lint-action@v10.0.0':
+        ref: 'v10.0.0'
+        commit: 'sha1-7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6'
         owner_id: 35628013
         repo_id: 232539879
     're-actors/alls-green@v1.3.0':
