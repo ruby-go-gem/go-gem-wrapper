@@ -24,12 +24,6 @@ workflows:
         - 'rubygems/release-gem@v1.5.0'
         - 'softprops/action-gh-release@v3.1.0'
         - 'step-security/harden-runner@v2.24.1'
-    '.github/workflows/ruby_h_to_go.yml':
-        - 'act10ns/slack@v2.2.0'
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-go@v7.1.0'
-        - 're-actors/alls-green@v1.3.0'
-        - 'ruby/setup-ruby@v1.353.0'
     '.github/workflows/verify-actions-lockfile.yml': []
 dependencies:
     'act10ns/slack@v2.2.0':
