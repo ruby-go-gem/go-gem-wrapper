@@ -1,5 +1,64 @@
 # [Unreleased]
-**Full Changelog**: https://github.com/ruby-go-gem/go-gem-wrapper/compare/v0.13.0...main
+**Full Changelog**: https://github.com/ruby-go-gem/go-gem-wrapper/compare/v0.14.0...main
+
+# [v0.14.0](https://github.com/ruby-go-gem/go-gem-wrapper/releases/tag/v0.14.0) - 2027-01-01
+
+> [!WARNING]
+> If you pass functions **written in C** to `ruby.RbDefineMethod` etc., wrap them with `ruby.CFunction`. Otherwise the Go stack leaks each time an exception is raised in them, and the process may finally crash.
+>
+> ```go
+> // Before
+> ruby.RbDefineMethod(klass, "name", C.rb_foo, 0)
+>
+> // After
+> ruby.RbDefineMethod(klass, "name", ruby.CFunction(C.rb_foo), 0)
+> ```
+>
+> `ruby.CFunction` isn't needed for methods **implemented in Go** and exported by cgo (functions with `//export`), even though they are also passed like `C.rb_foo`. Don't wrap them, because the Go stack leaks if an exception is raised in them.
+>
+> ```go
+> //export rb_example_sum
+> func rb_example_sum(_ C.VALUE, a C.VALUE, b C.VALUE) C.VALUE {
+> 	// ...
+> }
+>
+> // No changes are needed
+> ruby.RbDefineSingletonMethod(rb_mExample, "sum", C.rb_example_sum, 2)
+> ```
+>
+> See https://github.com/ruby-go-gem/go-gem-wrapper/pull/537 for details.
+>
+> Also, `recover()` in Go methods now catches Ruby exceptions. Panic again with values which aren't yours, otherwise the exceptions are lost.
+
+## Go
+### Bugfixes
+* Fix Go stack leak when Ruby exceptions jump over Go frames by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/537
+* Fix SEGV on alpine by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/255
+
+### New Features
+* Add `ruby.WithCallerThread` to call CRuby functions safely within goroutine by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/535
+
+## Ruby
+### Bugfixes
+* Fix SEGV on alpine by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/255
+
+### Other changes
+* Bump uri from 1.1.3 to 1.1.4 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/533
+
+## ruby_h_to_go
+### Bugfixes
+* Fix Go stack leak when Ruby exceptions jump over Go frames by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/537
+
+## Other
+### Other changes
+* Update benchmark report with Ruby 4.0.7 by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/532
+* Update benchmark report with Ruby 4.1 by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/531
+* ci: bump ruby version on CI by @sue445 in https://github.com/ruby-go-gem/go-gem-wrapper/pull/530
+* build(deps): bump ruby/setup-ruby from 1.351.0 to 1.353.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/540
+* build(deps): bump softprops/action-gh-release from 3.0.6 to 3.1.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/538
+* build(deps): bump golangci/golangci-lint-action from 9.3.0 to 10.0.0 by @dependabot in https://github.com/ruby-go-gem/go-gem-wrapper/pull/539
+
+**Full Changelog**: https://github.com/ruby-go-gem/go-gem-wrapper/compare/v0.13.0...v0.14.0
 
 # [v0.13.0](https://github.com/ruby-go-gem/go-gem-wrapper/releases/tag/v0.13.0) - 2026-12-26
 ## Go
