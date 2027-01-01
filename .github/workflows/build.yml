@@ -121,7 +121,7 @@ jobs:
 
     steps:
       # NOTE: git is required before actions/checkout, tar and zstd are required for actions/cache
-      - run: apk add --no-cache git alpine-sdk libffi-dev yaml-dev linux-headers tar zstd
+      - run: apk add --no-cache git alpine-sdk libffi-dev openssl-dev yaml-dev linux-headers tar zstd
 
       - uses: actions/checkout@v7.0.1
 
