@@ -35,13 +35,22 @@ module GoGem
       ldflags = GoGem::Util.generate_ldflags
       current_dir = File.expand_path(".")
 
-      goflags = "-tags=#{GoGem::Util.ruby_minor_version_build_tag}"
+      tags = [GoGem::Util.ruby_minor_version_build_tag]
+      cgo_envs = ""
+
+      if GoGem::Util.musl?
+        # Enable workaround for musl (See ruby/musl.c in go-gem-wrapper)
+        tags << "musl"
+        cgo_envs = ' CGO_LDFLAGS_ALLOW="$${CGO_LDFLAGS_ALLOW:+$$CGO_LDFLAGS_ALLOW|}-Wl,-T,.*/musl[.]ld"'
+      end
+
+      goflags = "-tags=#{tags.join(",")}"
 
       File.open("Makefile", "a") do |f|
         f.write <<~MAKEFILE.gsub(/^ {8}/, "\t")
           $(DLLIB): Makefile $(srcdir)/*.go
                   cd $(srcdir); \
-                  CGO_CFLAGS='$(INCFLAGS)' CGO_LDFLAGS='#{ldflags}' GOFLAGS='#{goflags}' \
+                  CGO_CFLAGS='$(INCFLAGS)' CGO_LDFLAGS='#{ldflags}' GOFLAGS='#{goflags}'#{cgo_envs} \
                     go build -p 4 -buildmode=c-shared -o #{current_dir}/$(DLLIB) #{go_build_args}
         MAKEFILE
       end

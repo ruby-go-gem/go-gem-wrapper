@@ -37,12 +37,14 @@ VALUE rb_example_tests_yield_within_goroutines(VALUE self, VALUE count);
 VALUE rb_example_tests_last_goroutine_error(VALUE self);
 void  rb_example_tests_sleep_within_goroutine(VALUE self, VALUE seconds);
 VALUE rb_example_tests_use_captured_values_after_gc(VALUE self, VALUE count);
+VALUE rb_example_tests_go_os_args(VALUE self);
 */
 import "C"
 
 import (
 	"fmt"
 	"github.com/ruby-go-gem/go-gem-wrapper/ruby"
+	"os"
 	"sync"
 	"time"
 	"unsafe"
@@ -299,6 +301,15 @@ func rb_example_tests_rb_gc_guard(_ C.VALUE) {
 	}
 }
 
+//export rb_example_tests_go_os_args
+func rb_example_tests_go_os_args(_ C.VALUE) C.VALUE {
+	var args []ruby.VALUE
+	for _, arg := range os.Args {
+		args = append(args, ruby.String2Value(arg))
+	}
+	return C.VALUE(ruby.Slice2rbAry(args))
+}
+
 // defineMethodsToExampleTests define methods in Example::Tests
 // goroutineErrors has an unread result of rb_example_tests_yield_within_goroutine
 var goroutineErrors = make(chan error, 1)
@@ -454,4 +465,5 @@ func defineMethodsToExampleTests(rb_mExample ruby.VALUE) {
 	ruby.RbDefineSingletonMethod(rb_cTests, "last_goroutine_error", C.rb_example_tests_last_goroutine_error, 0)
 	ruby.RbDefineSingletonMethod(rb_cTests, "sleep_within_goroutine", C.rb_example_tests_sleep_within_goroutine, 1)
 	ruby.RbDefineSingletonMethod(rb_cTests, "use_captured_values_after_gc", C.rb_example_tests_use_captured_values_after_gc, 1)
+	ruby.RbDefineSingletonMethod(rb_cTests, "go_os_args", C.rb_example_tests_go_os_args, 0)
 }

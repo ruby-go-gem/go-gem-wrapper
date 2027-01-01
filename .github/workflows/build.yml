@@ -104,6 +104,76 @@ jobs:
           webhook-url: ${{ secrets.SLACK_WEBHOOK }}
           matrix: ${{ toJson(matrix) }}
 
+  build-and-test-alpine:
+    name: "build-and-test-alpine (Go ${{ matrix.go }}, Ruby ${{ matrix.ruby }})"
+
+    needs:
+      - generate-matrix
+
+    runs-on: ubuntu-latest
+
+    container: "ruby:${{ matrix.ruby }}-alpine"
+
+    strategy:
+      fail-fast: false
+
+      matrix: ${{ fromJSON(needs.generate-matrix.outputs.matrix) }}
+
+    steps:
+      # NOTE: git is required before actions/checkout, tar and zstd are required for actions/cache
+      - run: apk add --no-cache git alpine-sdk libffi-dev yaml-dev linux-headers tar zstd
+
+      - uses: actions/checkout@v7.0.1
+
+      # The owner of the workspace is different from the user in the container
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+
+      - name: Cache vendor/bundle
+        uses: actions/cache@v6.1.0
+        with:
+          path: vendor/bundle
+          key: v1-alpine-${{ matrix.ruby }}-${{ hashFiles('Gemfile.lock') }}
+          restore-keys: |
+            v1-alpine-${{ matrix.ruby }}-
+
+      - name: bundle install
+        run: |
+          set -xe
+          bundle config --local path vendor/bundle/
+          bundle install --jobs 4
+
+      - name: build and test (Go)
+        run: |
+          set -xe
+          bundle exec rake go:test
+          bundle exec rake go:testrace
+
+      - name: test (go_gem)
+        run: bundle exec rake go_gem:test
+
+      - name: build (Ruby)
+        run: bundle exec rake clobber compile
+        working-directory: ${{ env.TEST_GEM_DIR }}
+
+      # musl can't load shared libraries built by Go with dlopen, so these need to be preloaded.
+      # See "Using on musl" in README.md
+      - name: test (Ruby)
+        run: LD_PRELOAD="$PWD/lib/example/example.so" bundle exec rake test
+        working-directory: ${{ env.TEST_GEM_DIR }}
+
+      - name: Slack Notification (not success)
+        uses: act10ns/slack@v2.2.0
+        if: "! success()"
+        continue-on-error: true
+        with:
+          status: ${{ job.status }}
+          webhook-url: ${{ secrets.SLACK_WEBHOOK }}
+          matrix: ${{ toJson(matrix) }}
+
   go-lint:
     name: "go-lint (Ruby ${{ matrix.ruby }})"
 
@@ -313,6 +383,7 @@ jobs:
 
     needs:
       - build-and-test
+      - build-and-test-alpine
       - go-lint
       - go-govulncheck
       - ruby-lint
