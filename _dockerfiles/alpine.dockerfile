@@ -11,7 +11,7 @@ FROM golangci/golangci-lint:v${GOLANGCI_LINT_VERSION}-alpine AS golangci-lint
 FROM ruby:${RUBY_VERSION}-alpine
 
 # gdb and strace are for debug in container
-RUN apk add --no-cache git alpine-sdk libffi-dev yaml-dev linux-headers gdb strace
+RUN apk add --no-cache git alpine-sdk libffi-dev openssl-dev yaml-dev linux-headers gdb strace
 
 COPY --from=golang /usr/local/go /usr/local/go
 COPY --from=golangci-lint /usr/bin/golangci-lint /usr/local/bin/
